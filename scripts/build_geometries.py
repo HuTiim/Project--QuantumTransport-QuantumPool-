@@ -22,6 +22,8 @@ DATA_DIR = ROOT / "data"
 
 TERMINAL_NAMES = tuple(f"terminal_{index}" for index in range(1, 7))
 LEAD_COUNT = 6
+SOURCE_ROLE = "source"
+GROUND_ROLE = "ground"
 
 
 def _rotate_point(point: np.ndarray, angle_deg: float) -> np.ndarray:
@@ -384,10 +386,24 @@ def uniform_terminal_targets() -> np.ndarray:
                             0.5 + radius * np.sin(angle)))
 
 
+def classify_terminal_roles(terminals: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Classifica os trÃªs leads Ã  esquerda como fontes e os da direita como aterrados."""
+    source_indices = np.flatnonzero(terminals[:, 0] < 0.5)
+    ground_indices = np.flatnonzero(terminals[:, 0] > 0.5)
+    if source_indices.size != 3 or ground_indices.size != 3:
+        raise ValueError("A geometria deve conter trÃªs leads Ã  esquerda e trÃªs Ã  direita")
+
+    roles = np.full(terminals.shape[0], "", dtype="U8")
+    roles[source_indices] = SOURCE_ROLE
+    roles[ground_indices] = GROUND_ROLE
+    return roles, source_indices, ground_indices
+
+
 def main(lattice_size: tuple[int, int] = (120, 120), deformation_scale: float = 1.0) -> None:
     """Constrói exclusivamente o floco deformado e salva máscaras pelas Eqs. R2 e R7--R9."""
     width, height = lattice_size
     terminals_normalized = uniform_terminal_targets()
+    lead_roles, source_leads, ground_leads = classify_terminal_roles(terminals_normalized)
     deformed = snowflake_contour()
     deformed_lattice = contour_to_lattice(deformed, lattice_size)
 
@@ -413,6 +429,9 @@ def main(lattice_size: tuple[int, int] = (120, 120), deformation_scale: float = 
         terminals_lattice=terminal_lattice,
         terminal_normals=terminal_normals,
         terminal_names=np.asarray(TERMINAL_NAMES),
+        lead_roles=lead_roles,
+        source_leads=source_leads,
+        ground_leads=ground_leads,
         terminal_dimensions=np.asarray([[7.0, 7.0]] * LEAD_COUNT),
         terminal_angles=np.rad2deg(np.arange(LEAD_COUNT) * 2.0 * math.pi / LEAD_COUNT),
         lattice_size=np.asarray(lattice_size),

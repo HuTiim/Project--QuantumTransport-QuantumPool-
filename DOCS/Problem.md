@@ -55,6 +55,10 @@ com $R_0=0.20$ em coordenadas normalizadas. Os seis terminais são centrados em 
 
 ## 5. Observáveis
 
+Os tres leads da metade esquerda da geometria sao fontes e os tres da metade
+direita sao aterrados; os indices dessa classificacao sao salvos junto com a
+geometria em `data/geometries.npz`.
+
 1. Condutância $G_{mn}(E)=G_0T_{mn}(E)$.
 2. Densidade local $\rho_i(E)=|\psi_i(E)|^2$.
 3. Corrente local em cada link da lattice.

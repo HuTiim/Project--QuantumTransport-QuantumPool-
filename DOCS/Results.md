@@ -1,5 +1,23 @@
 # Results
 
+## Resultado F2 - Fator de Fano fonte-aterrado
+
+- Equacao: [Report.md](./Report.md), equacao R15a.
+- Calculo: `scripts/calculate_fano.py`.
+- Dados: `data/fano.npz`.
+- Plotagem: `notebooks/plot_fano.ipynb`.
+- Figura: `figures/fano_factor.png`.
+- Entradas: indices `[2, 3, 4]`.
+- Saidas aterradas: indices `[0, 1, 5]`.
+- Varredura: 37 energias em $E/t\\in[-1.8,1.8]$.
+
+O fator foi obtido a partir dos autovalores de $t^\\dagger t$. Nos pontos
+validos, $F$ variou de aproximadamente $0.1931$ a $0.6268$; em $E/t=0$ o
+solver encontrou uma matriz numericamente singular e o valor foi preservado
+como `NaN`.
+
+![Fator de Fano em funcao da energia](../figures/fano_factor.png)
+
 Este documento registra os resultados da geometria principal: o floco de neve deformado com seis leads.
 
 ## Resultado G1 — Floco deformado

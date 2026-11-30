@@ -153,6 +153,11 @@ Não são confundidos os conceitos de região externa do lead e largura efetiva 
 
 ## 5. Banda do lead e modos propagantes
 
+Convencao eletrica: os tres leads da metade esquerda ($x<0.5$) sao fontes e
+os tres leads da metade direita ($x>0.5$) sao aterrados. Essa classificacao e
+salva nos metadados de `data/geometries.npz`, sem alterar a numeracao angular
+dos terminais nem o Hamiltoniano dos leads.
+
 ### Equação R10 — Dispersão da lattice quadrada
 
 Um lead quadrado infinito com hopping $-t$ possui a banda:
@@ -184,6 +189,21 @@ O intervalo energético usado deverá ser restrito a uma região em que:
 - a comparação entre geometrias use exatamente a mesma faixa.
 
 Isso pode ser verificado observando o espectro dos leads ou o número de canais propagantes calculado pelo Kwant.
+
+### Equacao R15a - Fator de Fano fonte-aterrado
+
+Seja $t_{D\\leftarrow S}(E)$ a submatriz de espalhamento que reune todos os
+canais dos tres leads fonte $S=\\{2,3,4\\}$ e dos tres leads aterrados
+$D=\\{1,2,6\\}$, usando a numeracao humana dos terminais. Com
+$Q=t_{D\\leftarrow S}^\\dagger t_{D\\leftarrow S}$, o fator de Fano e
+
+$$
+F(E)=\\frac{\\operatorname{Tr}[Q(1-Q)]}{\\operatorname{Tr}(Q)}.
+\\tag{R15a}
+$$
+
+O denominador e a transmissao total fonte-aterrado e o numerador e o peso
+do ruido de disparo. Se a transmissao total for nula, o resultado e `NaN`.
 
 ## 6. Matriz de espalhamento
 
