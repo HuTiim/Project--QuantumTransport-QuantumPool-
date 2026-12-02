@@ -111,22 +111,32 @@ Estes resultados pertencem apenas ao modelo aberto/fechado do floco deformado. N
 - Equações: R13–R15.
 - Cálculo: `scripts/validate_convergence.py`.
 - Dados: `data/convergence_validation.npz`.
-- Resoluções: $80\times80$, $120\times120$ e $160\times160$.
+- Resoluções: $80\times80$, $120\times120$, $160\times160$, $200\times200$ e $240\times240$.
 - Faixa: $E/t\in[-1.8,1.8]$, 37 pontos.
-- Figura: `figures/convergence_validation.png`.
+- Figura: `figures/convergence_validation.png` (quando a plotagem da série for gerada).
 
 ### Conservação
 
-O valor médio de $\|SS^\dagger-I\|_F$ foi de $1.330\times10^{-13}$ em $80\times80$, $2.884\times10^{-13}$ em $120\times120$ e $4.909\times10^{-13}$ em $160\times160$. Os máximos ficaram abaixo de $1.12\times10^{-12}$. $E=0$ apresentou singularidade MUMPS em todas as resoluções e foi excluído da validação daquela energia.
+A conservação da matriz S foi próxima da unitária em todas as resoluções. Excluindo $E/t=0$, que apresentou singularidade MUMPS em várias execuções, os resíduos médios de $SS^\dagger-I$ foram:
+
+- $80\times80$: $1.330\times10^{-13}$;
+- $120\times120$: $2.884\times10^{-13}$;
+- $160\times160$: $4.909\times10^{-13}$;
+- $200\times200$: $6.963\times10^{-13}$;
+- $240\times240$: $1.478\times10^{-12}$.
+
+Os máximos válidos cresceram com a dimensão da matriz, mas permaneceram abaixo de aproximadamente $10^{-11}$ na resolução $240\times240$. Esses resíduos confirmam estabilidade da solução de espalhamento, não convergência física da geometria.
 
 ### Convergência
 
-A diferença média das transmissões foi:
+A diferença média das transmissões entre pares consecutivos foi:
 
 - $80\times80$ contra $120\times120$: $2.484670\times10^{-1}$;
-- $120\times120$ contra $160\times160$: $4.244922\times10^{-1}$.
+- $120\times120$ contra $160\times160$: $4.244922\times10^{-1}$;
+- $160\times160$ contra $200\times200$: $6.150692\times10^{-1}$;
+- $200\times200$ contra $240\times240$: $2.679402\times10^{-1}$.
 
-As transmissões ainda não são convergidas entre as resoluções testadas. Portanto, os resultados atuais são específicos da discretização e exigem refinamento adicional antes de interpretação física. A estabilidade da matriz S não garante convergência espacial das transmissões.
+As transmissões não mostram convergência monotônica entre as resoluções testadas. As diferenças sucessivas ainda são da ordem de $10^{-1}$, portanto os resultados dependem da discretização e exigem interpretação cuidadosa. A estabilidade da matriz S não substitui o teste de convergência espacial das transmissões.
 
 ## Resultado F1 — Fluxo de corrente e conservação local
 

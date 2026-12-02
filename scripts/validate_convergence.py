@@ -93,7 +93,7 @@ def main() -> None:
     energies = np.linspace(-1.8, 1.8, 37)
     energies[np.abs(energies) < 1e-10] = np.nextafter(0.0, 1.0)
 
-    resolutions = (80, 120, 160)
+    resolutions = (80, 120, 160, 200, 240)
     results = {}
     for size in resolutions:
         result = calculate_validation(size, energies)
@@ -105,35 +105,30 @@ def main() -> None:
             f"máximo={np.nanmax(result['hermitian_norm']):.3e}"
         )
 
-    differences = {
-        "difference_80_120": np.nanmean(
-            np.abs(results[80]["transmissions"] - results[120]["transmissions"])
-        ),
-        "difference_120_160": np.nanmean(
-            np.abs(results[120]["transmissions"] - results[160]["transmissions"])
-        ),
-    }
+    differences = {}
+    for coarse, fine in zip(resolutions[:-1], resolutions[1:]):
+        differences[f"difference_{coarse}_{fine}"] = np.nanmean(
+            np.abs(results[coarse]["transmissions"] - results[fine]["transmissions"])
+        )
 
-    np.savez(
-        DATA_DIR / "convergence_validation.npz",
-        energies=energies,
-        resolution_80=results[80]["transmissions"],
-        resolution_120=results[120]["transmissions"],
-        resolution_160=results[160]["transmissions"],
-        modes_80=results[80]["mode_counts"],
-        modes_120=results[120]["mode_counts"],
-        modes_160=results[160]["mode_counts"],
-        residual_80=results[80]["scattering_norm"],
-        residual_120=results[120]["scattering_norm"],
-        residual_160=results[160]["scattering_norm"],
-        hermitian_80=results[80]["hermitian_norm"],
-        hermitian_120=results[120]["hermitian_norm"],
-        hermitian_160=results[160]["hermitian_norm"],
-        difference_80_120=np.asarray(differences["difference_80_120"]),
-        difference_120_160=np.asarray(differences["difference_120_160"]),
-    )
-    print(f"Diferença média 80–120: {differences['difference_80_120']:.6e}")
-    print(f"Diferença média 120–160: {differences['difference_120_160']:.6e}")
+    output = {
+        "energies": energies,
+        "resolutions": np.asarray(resolutions),
+    }
+    for size in resolutions:
+        output[f"resolution_{size}"] = results[size]["transmissions"]
+        output[f"modes_{size}"] = results[size]["mode_counts"]
+        output[f"residual_{size}"] = results[size]["scattering_norm"]
+        output[f"hermitian_{size}"] = results[size]["hermitian_norm"]
+        output[f"lead_width_{size}"] = np.asarray(max(5, round(7 * size / 120)))
+    output.update(differences)
+
+    np.savez(DATA_DIR / "convergence_validation.npz", **output)
+    for coarse, fine in zip(resolutions[:-1], resolutions[1:]):
+        print(
+            f"Diferença média {coarse}–{fine}: "
+            f"{differences[f'difference_{coarse}_{fine}']:.6e}"
+        )
     print("Dados: data/convergence_validation.npz")
 
 

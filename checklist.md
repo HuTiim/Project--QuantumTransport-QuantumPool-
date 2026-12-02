@@ -19,7 +19,7 @@ Legenda: [x] concluído, [ ] aberto, [~] em andamento.
 - [x] Salvar geometria e metadados em `data/geometries.npz`.
 - [x] Exportar o contorno em `data/geometries.svg`.
 - [x] Gerar a figura Kwant em `figures/geometry_comparison.png`.
-- [~] Testar convergência ao refinar a lattice (resoluções 80, 120 e 160 concluídas; diferença ainda significativa).
+- [~] Testar convergência ao refinar a lattice (resoluções 80, 120, 160, 200 e 240 concluídas; transmissões ainda não convergiram).
 
 ## Terminais e transporte
 
@@ -36,7 +36,7 @@ Legenda: [x] concluído, [ ] aberto, [~] em andamento.
 - [x] Registrar matriz S, modos, transmissões e fluxos por terminal.
 - [x] Gerar mapas individuais de densidade e corrente.
 - [x] Verificar $SS^\dagger-I$ nas resoluções 80, 120 e 160.
-- [~] Concluir convergência espacial das transmissões.
+- [~] Concluir convergência espacial das transmissões (diferença entre 200 e 240: $2.679402\times10^{-1}$).
 
 ## Densidade e corrente
 

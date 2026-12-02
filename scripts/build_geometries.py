@@ -17,11 +17,11 @@ import numpy as np
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SVG_PATH = ROOT / "inomeado.svg"
+SVG_PATH = ROOT / "figures" / "inomeado.svg"
 DATA_DIR = ROOT / "data"
 
-TERMINAL_NAMES = tuple(f"terminal_{index}" for index in range(1, 7))
-LEAD_COUNT = 6
+TERMINAL_NAMES = tuple(f"terminal_{index}" for index in range(1, 17))
+LEAD_COUNT = 16
 SOURCE_ROLE = "source"
 GROUND_ROLE = "ground"
 
@@ -380,7 +380,7 @@ def snowflake_contour(n: int = 721) -> np.ndarray:
 
 def uniform_terminal_targets() -> np.ndarray:
     """Define seis leads uniformemente distribuídos a 60 graus pela Eq. R8."""
-    angle = np.deg2rad(np.arange(6) * 60.0)
+    angle = np.deg2rad(np.arange(16) * 22.5)
     radius = 0.25
     return np.column_stack((0.5 + radius * np.cos(angle),
                             0.5 + radius * np.sin(angle)))
@@ -399,56 +399,278 @@ def classify_terminal_roles(terminals: np.ndarray) -> tuple[np.ndarray, np.ndarr
     return roles, source_indices, ground_indices
 
 
-def main(lattice_size: tuple[int, int] = (120, 120), deformation_scale: float = 1.0) -> None:
-    """Constrói exclusivamente o floco deformado e salva máscaras pelas Eqs. R2 e R7--R9."""
+def parse_svg_rectangle(svg_path: Path) -> tuple[np.ndarray, np.ndarray]:
+    """Extrai o retângulo branco da cavidade e o viewBox pelo SVG (Eqs. R7--R9)."""
+    root = ET.parse(svg_path).getroot()
+    ns = {"svg": "http://www.w3.org/2000/svg"}
+    viewbox = np.asarray(tuple(map(float, root.attrib["viewBox"].split())), dtype=float)
+
+    for rect in root.findall(".//svg:rect", ns):
+        style = rect.attrib.get("style", "").lower()
+        if "#ffffff" not in style and "white" not in style:
+            continue
+        x = float(rect.attrib["x"])
+        y = float(rect.attrib["y"])
+        width = float(rect.attrib["width"])
+        height = float(rect.attrib["height"])
+        return np.asarray((x, y, width, height), dtype=float), viewbox
+
+    raise ValueError("Retângulo branco da cavidade não encontrado em inomeado.svg")
+
+
+def parse_svg_domain_and_obstacles(svg_path: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Extrai domínio, leads azuis e obstáculos pretos do SVG pelas Eqs. R7--R9."""
+    root = ET.parse(svg_path).getroot()
+    ns = {"svg": "http://www.w3.org/2000/svg"}
+    viewbox = np.asarray(tuple(map(float, root.attrib["viewBox"].split())), dtype=float)
+
+    _, _, view_width, view_height = viewbox
+
+    domain_rect = None
+    lead_rects: list[np.ndarray] = []
+    obstacles: list[tuple[str, np.ndarray]] = []
+
+    for rect in root.findall(".//svg:rect", ns):
+        style = rect.attrib.get("style", "").lower()
+        x = float(rect.attrib["x"])
+        y = float(rect.attrib["y"])
+        width = float(rect.attrib["width"])
+        height = float(rect.attrib["height"])
+        bounds = np.asarray([x, y, width, height], dtype=float)
+
+        if "#ffffff" in style or "fill:white" in style:
+            domain_rect = bounds
+        elif "#0000ff" in style or "fill:blue" in style:
+            lead_rects.append(bounds)
+        elif "#000000" in style:
+            obstacles.append(("rect", bounds))
+
+    for ellipse in root.findall(".//svg:ellipse", ns):
+        style = ellipse.attrib.get("style", "").lower()
+        fill = ellipse.attrib.get("fill", "").lower()
+        if "#000000" not in style and "#000000" not in fill:
+            continue
+        cx = float(ellipse.attrib["cx"])
+        cy = float(ellipse.attrib["cy"])
+        rx = float(ellipse.attrib["rx"])
+        ry = float(ellipse.attrib["ry"])
+        obstacles.append(("ellipse", np.asarray([cx, cy, rx, ry], dtype=float)))
+
+    if domain_rect is None:
+        raise ValueError("Retângulo branco da cavidade não encontrado em inomeado.svg")
+    if not lead_rects:
+        raise ValueError("Nenhum retângulo azul de lead encontrado em inomeado.svg")
+
+    def normalize_rect(bounds: np.ndarray) -> np.ndarray:
+        x, y, width, height = bounds
+        return np.asarray([
+            (x - viewbox[0]) / view_width,
+            1.0 - (y + height - viewbox[1]) / view_height,
+            width / view_width,
+            height / view_height,
+        ], dtype=float)
+
+    domain_normalized = normalize_rect(domain_rect)
+    leads_normalized = np.asarray([normalize_rect(bounds) for bounds in lead_rects], dtype=float)
+
+    obstacles_normalized: list[tuple[str, np.ndarray]] = []
+    for kind, values in obstacles:
+        if kind == "ellipse":
+            cx, cy, rx, ry = values
+            obstacles_normalized.append((kind, np.asarray([
+                (cx - viewbox[0]) / view_width,
+                1.0 - (cy - viewbox[1]) / view_height,
+                rx / view_width,
+                ry / view_height,
+            ], dtype=float)))
+        else:
+            obstacles_normalized.append((kind, normalize_rect(values)))
+
+    return domain_normalized, leads_normalized, np.asarray(viewbox), obstacles_normalized
+
+
+def identify_lead_geometry(
+    domain: np.ndarray,
+    lead_rectangles: np.ndarray,
+    lattice_size: tuple[int, int],
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Identifica a interseção dos leads azuis com a borda esquerda ou direita pela Eq. R9."""
     width, height = lattice_size
-    terminals_normalized = uniform_terminal_targets()
-    lead_roles, source_leads, ground_leads = classify_terminal_roles(terminals_normalized)
-    deformed = snowflake_contour()
-    deformed_lattice = contour_to_lattice(deformed, lattice_size)
+    x0, y0, domain_width, domain_height = domain
+    x1 = x0 + domain_width
+    y1 = y0 + domain_height
 
-    deformed_builder, lattice, deformed_mask, deformed_points = make_kwant_cavity(
-        deformed_lattice, lattice_size
-    )
-    deformed_sites = sum(1 for _ in deformed_builder.sites())
+    terminals_normalized: list[np.ndarray] = []
+    terminals_lattice: list[np.ndarray] = []
+    terminal_normals: list[np.ndarray] = []
+    terminal_dimensions: list[np.ndarray] = []
 
-    terminal_lattice = np.column_stack(
-        (np.round(terminals_normalized[:, 0] * (width - 1)),
-         np.round(terminals_normalized[:, 1] * (height - 1)))
-    ).astype(int)
-    terminal_lattice, terminal_normals = project_terminals_to_boundary(
-        deformed_mask, terminal_lattice
+    for lead in lead_rectangles:
+        lx, ly, lead_width, lead_height = lead
+        lx1 = lx + lead_width
+        ly1 = ly + lead_height
+
+        overlap_x0 = max(lx, x0)
+        overlap_x1 = min(lx1, x1)
+        overlap_y0 = max(ly, y0)
+        overlap_y1 = min(ly1, y1)
+
+        if overlap_x1 <= overlap_x0 or overlap_y1 <= overlap_y0:
+            raise ValueError("Lead azul não intercepta o domínio retangular")
+
+        overlap_width = overlap_x1 - overlap_x0
+        overlap_height = overlap_y1 - overlap_y0
+        overlap_center = np.asarray([
+            overlap_x0 + overlap_width / 2.0,
+            overlap_y0 + overlap_height / 2.0,
+        ])
+
+        if abs(overlap_x0 - x0) < 1e-12 or overlap_x1 <= x0:
+            normal = np.asarray([-1.0, 0.0])
+        elif abs(overlap_x1 - x1) < 1e-12 or overlap_x0 >= x1:
+            normal = np.asarray([1.0, 0.0])
+        elif overlap_width <= overlap_height:
+            normal = np.asarray([-1.0, 0.0]) if overlap_center[0] < (x0 + x1) / 2.0 else np.asarray([1.0, 0.0])
+        else:
+            normal = np.asarray([0.0, -1.0]) if overlap_center[1] < (y0 + y1) / 2.0 else np.asarray([0.0, 1.0])
+
+        lattice_point = np.rint(overlap_center * np.asarray([width - 1, height - 1])).astype(int)
+        dimensions = np.asarray([
+            overlap_width * (width - 1),
+            overlap_height * (height - 1),
+        ])
+
+        terminals_normalized.append(overlap_center)
+        terminals_lattice.append(lattice_point)
+        terminal_normals.append(normal)
+        terminal_dimensions.append(dimensions)
+
+    return (
+        np.asarray(terminals_normalized),
+        np.asarray(terminals_lattice),
+        np.asarray(terminal_normals),
+        np.asarray(terminal_dimensions),
     )
+
+
+def main(lattice_size: tuple[int, int] = (120, 120), deformation_scale: float = 1.0) -> None:
+    """Constrói domínio, obstáculos e leads do SVG pelas Eqs. R2 e R7--R9."""
+    del deformation_scale
+    width, height = lattice_size
+    if not SVG_PATH.exists():
+        raise FileNotFoundError(f"SVG da geometria não encontrado: {SVG_PATH}")
+
+    domain, lead_rectangles, viewbox, obstacles = parse_svg_domain_and_obstacles(SVG_PATH)
+    x0, y0, domain_width, domain_height = domain
+    x1 = x0 + domain_width
+    y1 = y0 + domain_height
+
+    x_pixels = np.rint(np.asarray([x0, x1]) * (width - 1)).astype(int)
+    y_pixels = np.rint(np.asarray([y0, y1]) * (height - 1)).astype(int)
+    x_start, x_end = np.clip([x_pixels.min(), x_pixels.max()], 0, width - 1)
+    y_start, y_end = np.clip([y_pixels.min(), y_pixels.max()], 0, height - 1)
+
+    cavity_mask = np.zeros((height, width), dtype=bool)
+    cavity_mask[y_start:y_end + 1, x_start:x_end + 1] = True
+
+    for kind, values in obstacles:
+        if kind == "rect":
+            ox, oy, ow, oh = values
+            px0 = int(np.clip(np.rint(ox * (width - 1)), 0, width - 1))
+            py0 = int(np.clip(np.rint(oy * (height - 1)), 0, height - 1))
+            px1 = int(np.clip(np.rint((ox + ow) * (width - 1)), 0, width - 1))
+            py1 = int(np.clip(np.rint((oy + oh) * (height - 1)), 0, height - 1))
+            cavity_mask[py0:py1 + 1, px0:px1 + 1] = False
+        elif kind == "ellipse":
+            cx, cy, rx, ry = values
+            px = np.arange(width)
+            py = np.arange(height)
+            xx = px[None, :] / (width - 1)
+            yy = py[:, None] / (height - 1)
+            ellipse_mask = (((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2) <= 1.0
+            cavity_mask &= ~ellipse_mask
+
+    contour = np.asarray([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], dtype=float)
+
+    terminals_normalized, terminal_lattice, terminal_normals, terminal_dimensions = identify_lead_geometry(
+        domain, lead_rectangles, lattice_size
+    )
+
+    projected_terminals = []
+    projected_normals = []
+    for terminal, normal in zip(terminal_lattice, terminal_normals):
+        projected, boundary_normals = project_terminals_to_boundary(cavity_mask, terminal.reshape(1, 2))
+        projected_terminals.append(projected[0])
+        projected_normals.append(normal)
+
+    terminal_lattice = np.asarray(projected_terminals, dtype=int)
+    terminal_normals = np.asarray(projected_normals, dtype=float)
+
+    lead_count = terminal_lattice.shape[0]
+    source_leads = np.flatnonzero(terminal_normals[:, 0] < 0)
+    ground_leads = np.flatnonzero(terminal_normals[:, 0] > 0)
+    neutral_leads = np.flatnonzero(np.abs(terminal_normals[:, 0]) == 0)
+
+    lead_roles = np.full(lead_count, "neutral", dtype="U8")
+    lead_roles[source_leads] = SOURCE_ROLE
+    lead_roles[ground_leads] = GROUND_ROLE
+
+    terminal_names = np.asarray([f"terminal_{index}" for index in range(1, lead_count + 1)])
+    terminal_angles = np.asarray([
+        180.0 if normal[0] < 0 else 0.0 if normal[0] > 0
+        else 270.0 if normal[1] < 0 else 90.0
+        for normal in terminal_normals
+    ])
+
+    lattice = kwant.lattice.square(norbs=1)
+    cavity_builder = kwant.Builder()
+
+    def in_cavity(pos):
+        mx = int(pos[0] + width // 2)
+        my = int(pos[1] + height // 2)
+        return 0 <= mx < width and 0 <= my < height and bool(cavity_mask[my, mx])
+
+    active_y, active_x = np.nonzero(cavity_mask)
+    if active_x.size == 0:
+        raise ValueError("O domínio do SVG não contém sítios após excluir obstáculos")
+    start = (int(active_x[len(active_x) // 2]) - width // 2,
+             int(active_y[len(active_y) // 2]) - height // 2)
+    cavity_builder[lattice.shape(in_cavity, start)] = 0.0
+    cavity_builder[lattice.neighbors()] = -1.0
+    site_count = sum(1 for _ in cavity_builder.sites())
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     np.savez(
         DATA_DIR / "geometries.npz",
-        contour=deformed,
-        mask=deformed_mask,
+        contour=contour,
+        mask=cavity_mask,
         terminals_normalized=terminals_normalized,
         terminals_lattice=terminal_lattice,
         terminal_normals=terminal_normals,
-        terminal_names=np.asarray(TERMINAL_NAMES),
+        terminal_names=terminal_names,
         lead_roles=lead_roles,
         source_leads=source_leads,
         ground_leads=ground_leads,
-        terminal_dimensions=np.asarray([[7.0, 7.0]] * LEAD_COUNT),
-        terminal_angles=np.rad2deg(np.arange(LEAD_COUNT) * 2.0 * math.pi / LEAD_COUNT),
+        terminal_dimensions=terminal_dimensions,
+        terminal_angles=terminal_angles,
         lattice_size=np.asarray(lattice_size),
         lattice_vectors=np.asarray(lattice.prim_vecs),
         hopping=-1.0,
         onsite=0.0,
-        deformation_scale=float(deformation_scale),
-        site_count=np.asarray(deformed_sites),
+        deformation_scale=0.0,
+        site_count=np.asarray(site_count),
+        svg_path=np.asarray(str(SVG_PATH)),
+        svg_viewbox=viewbox,
+        leads_per_side=np.asarray([source_leads.size, ground_leads.size], dtype=int),
+        neutral_leads=np.asarray(neutral_leads),
     )
 
-    write_geometry_svg(DATA_DIR / "geometries.svg", deformed,
-                       deformed, terminals_normalized)
-
     print(f"Lattice: {width} x {height}")
-    print(f"Sítios do floco deformado: {deformed_sites}")
+    print(f"Sítios ativos: {site_count}")
+    print(f"Leads azuis: {lead_count}")
+    print(f"Fontes à esquerda: {source_leads.tolist()}")
+    print(f"Aterrados à direita: {ground_leads.tolist()}")
     print("Dados: data/geometries.npz")
-    print("Contorno: data/geometries.svg")
 
 
 if __name__ == "__main__":
