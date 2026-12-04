@@ -33,7 +33,7 @@ def add_semi_infinite_leads(
     terminal_normals: np.ndarray,
     lead_width: int = 7,
 ) -> kwant.builder.FiniteSystem:
-    """Acopla seis contatos semi-infinitos uniformes às interfaces da Eq. R9."""
+    """Acopla os dois contatos semi-infinitos às interfaces da Eq. R9."""
     height, width = mask.shape
     x_offset = width // 2
     y_offset = height // 2

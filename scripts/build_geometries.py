@@ -21,7 +21,7 @@ SVG_PATH = ROOT / "figures" / "inomeado.svg"
 DATA_DIR = ROOT / "data"
 
 TERMINAL_NAMES = tuple(f"terminal_{index}" for index in range(1, 17))
-LEAD_COUNT = 16
+LEAD_COUNT = 2
 SOURCE_ROLE = "source"
 GROUND_ROLE = "ground"
 
@@ -379,15 +379,12 @@ def snowflake_contour(n: int = 721) -> np.ndarray:
 
 
 def uniform_terminal_targets() -> np.ndarray:
-    """Define seis leads uniformemente distribuídos a 60 graus pela Eq. R8."""
-    angle = np.deg2rad(np.arange(16) * 22.5)
-    radius = 0.25
-    return np.column_stack((0.5 + radius * np.cos(angle),
-                            0.5 + radius * np.sin(angle)))
+    """Define os dois leads opostos previstos pela geometria SVG pela Eq. R8."""
+    return np.asarray([[0.25, 0.50], [0.75, 0.50]], dtype=float)
 
 
 def classify_terminal_roles(terminals: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Classifica os trÃªs leads Ã  esquerda como fontes e os da direita como aterrados."""
+    """Classifica o terminal esquerdo como fonte e o direito como aterramento."""
     source_indices = np.flatnonzero(terminals[:, 0] < 0.5)
     ground_indices = np.flatnonzero(terminals[:, 0] > 0.5)
     if source_indices.size != 3 or ground_indices.size != 3:

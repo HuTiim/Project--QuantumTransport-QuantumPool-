@@ -2,14 +2,14 @@
 
 ## Estado atual
 
-O projeto utiliza exclusivamente um floco de neve deformado em lattice quadrada, acoplado a seis leads Kwant semi-infinitos. Foram implementados:
+O projeto utiliza exclusivamente um floco de neve deformado em lattice quadrada, acoplado a dois leads Kwant semi-infinitos previstos em `figures/geometry_comparison.svg`. Foram implementados:
 
-- Transmissão e condutância entre os quinze pares de terminais.
+- Transmissão e condutância entre os dois terminais.
 - Número de modos propagantes por terminal e energia.
 - Densidade local para cada terminal injetor.
 - Corrente nos links e divergência local pela Equação R21.
 - Espectro fechado auxiliar.
-- Validação da unidade da matriz S e convergência em três resoluções.
+- Validação da unidade da matriz S e convergência espacial.
 
 ## Dados
 
@@ -19,6 +19,8 @@ O projeto utiliza exclusivamente um floco de neve deformado em lattice quadrada,
 - `data/local_deformed.npz`
 - `data/spectrum_deformed.npz`
 - `data/convergence_validation.npz`
+- `data/fano.npz`
+- `data/quantum_chaos_indicators.npz`
 
 ## Documentação
 

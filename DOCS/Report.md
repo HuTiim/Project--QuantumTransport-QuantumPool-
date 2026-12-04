@@ -10,47 +10,27 @@ Este documento não apresenta resultados experimentais ou numéricos ainda não 
 
 ## 2. Sistema físico
 
+A cavidade aberta é acoplada a exatamente dois terminais semi-infinitos: um terminal esquerdo, usado como fonte, e um terminal direito, usado como aterramento, conforme `figures/geometry_comparison.svg`.
+
+A matriz de espalhamento tem índices $m,n\in\{1,2\}$. Os pares relevantes são apenas $T_{12}$ e $T_{21}$.
+
 ### 2.1 Cavidade quântica aberta
 
-A cavidade é uma região bidimensional finita contendo elétrons livres efetivamente confinados por contornos duros. A cavidade é conectada a seis terminais semi-infinitos uniformemente distribuídos ao redor de um contorno de floco de neve.
+A cavidade é uma região bidimensional finita contendo elétrons livres efetivamente confinados por contornos duros. A cavidade é conectada a exatamente dois terminais semi-infinitos, um à esquerda como fonte e um à direita como aterramento.
 
-O estudo utilizará exclusivamente uma cavidade deformada com simetria hexagonal de floco de neve. Não haverá comparação ou construção de uma geometria regular no produto principal.
+O estudo utiliza exclusivamente uma cavidade deformada. Não existe geometria regular comparativa neste projeto.
 
 A deformação deve ser introduzida sem alterar significativamente:
 
 - o tamanho efetivo da cavidade;
-- as posições relativas dos seis terminais;
+- a posição relativa dos dois terminais;
 - a largura dos terminais;
 - o hopping da lattice;
 - o intervalo de energia e a discretização.
 
-Essa regra mantém o contorno como principal parâmetro.
+### Limite de validade
 
-### 2.2 Unidades e convenções
-
-Adotaremos unidades numéricas compatíveis com uma lattice tight-binding quadrada:
-
-- $a$: constante da lattice;
-- $t$: amplitude positiva de hopping entre primeiros vizinhos;
-- $E$: energia da lattice em unidades de $t$;
-- $e>0$: módulo da carga elementar;
-- $\hbar$: constante de Planck reduzida;
-- $G_0=2e^2/h$: quantum de condutância para spin degenerado.
-
-Inicialmente, $a=1$ e $t=1$ podem ser usados internamente. Quando o objetivo for comparar escalas físicas, $a$ e $t$ devem ser tratados como parâmetros documentados no `.npz` correspondente.
-
-Não são considerados nesta etapa:
-
-- campo magnético;
-- temperatura finita;
-- interações elétron-elétron;
-- desordem aleatória;
-- spin explícito;
-- acoplamentos spin-órbita;
-- efeitos de fonte-de-drenagem além da resposta linear;
-- perda inelástica dentro da cavidade.
-
-Essas exclusões tornam o modelo coerente com transporte coerente em temperatura zero, mas limitam a interpretação dos resultados.
+A lattice quadrada representa apenas aproximadamente uma geometria contínua. Quanto menor $a$ e maior a quantidade de sítios, melhor o contorno deformado é resolvido. O contorno e os dois terminais devem ser verificados visualmente.
 
 ## 3. Modelo tight-binding
 
@@ -92,7 +72,7 @@ Os zeros fora dos pares de vizinhos são responsáveis pela estrutura esparsa da
 
 ### Limite de validade
 
-A lattice quadrada representa apenas aproximadamente uma geometria contínua. Quanto menor $a$ e maior a quantidade de sítios, melhor o contorno deformado é resolvido. O contorno e os seis terminais devem ser verificados visualmente.
+A lattice quadrada representa apenas aproximadamente uma geometria contínua. Quanto menor $a$ e maior a quantidade de sítios, melhor o contorno deformado é resolvido. O contorno e os dois terminais devem ser verificados visualmente.
 
 ## 4. Geometria da cavidade
 
@@ -129,34 +109,15 @@ $$
 
 Se o contorno estiver definido por uma sequência de vértices $(x_k,y_k)$, o teste de ponto-em-polígono determina quais sítios da lattice estão contidos em $\Omega$.
 
-A discretização deve preservar uma lattice quadrada de tamanho fixo $120\times120$, a mesma resolução espacial e seis terminais acoplados em posições uniformes. O número de sítios da máscara deformada deve ser registrado como metadado no `.npz`.
+A discretização deve preservar uma lattice quadrada de tamanho fixo $120\times120$, a mesma resolução espacial e dois terminais acoplados às fronteiras esquerda e direita. O número de sítios da máscara deformada deve ser registrado como metadado no `.npz`.
 
 ### 4.3 Posicionamento dos terminais
 
-Os seis terminais azuis permanecem uniformemente distribuídos em ângulos separados por $60^\circ$.
-
-Em coordenadas normalizadas, suas posições podem ser descritas por
-
-$$
-{\bf p}_m=(x_m,y_m),\qquad m=1,\ldots,6.
-\tag{R8}
-$$
-
-Cada terminal é um lead semi-infinito acoplado a uma faixa finita de sítios da cavidade:
-
-$$
-L_m={i\in\Omega:\ i\text{ pertence à borda de acoplamento de }m}.
-\tag{R9}
-$$
-
-Não são confundidos os conceitos de região externa do lead e largura efetiva do acoplamento. A largura define quantos sítios fazem parte da interface. O comprimento do lead é semi-infinito e atua como reservatório ideal.
+Existem dois terminais azuis: $p_1$ à esquerda e $p_2$ à direita. Cada terminal é acoplado a uma faixa finita de sítios da fronteira da lattice pela Eq. R9.
 
 ## 5. Banda do lead e modos propagantes
 
-Convencao eletrica: os tres leads da metade esquerda ($x<0.5$) sao fontes e
-os tres leads da metade direita ($x>0.5$) sao aterrados. Essa classificacao e
-salva nos metadados de `data/geometries.npz`, sem alterar a numeracao angular
-dos terminais nem o Hamiltoniano dos leads.
+Convenção elétrica: o lead esquerdo é fonte e o lead direito é aterramento. Essa classificação é salva nos metadados de `data/geometries.npz`.
 
 ### Equação R10 — Dispersão da lattice quadrada
 
@@ -190,20 +151,16 @@ O intervalo energético usado deverá ser restrito a uma região em que:
 
 Isso pode ser verificado observando o espectro dos leads ou o número de canais propagantes calculado pelo Kwant.
 
-### Equacao R15a - Fator de Fano fonte-aterrado
+### Equacao R15a - Fator de Fano bidirecional
 
-Seja $t_{D\\leftarrow S}(E)$ a submatriz de espalhamento que reune todos os
-canais dos tres leads fonte $S=\\{2,3,4\\}$ e dos tres leads aterrados
-$D=\\{1,2,6\\}$, usando a numeracao humana dos terminais. Com
-$Q=t_{D\\leftarrow S}^\\dagger t_{D\\leftarrow S}$, o fator de Fano e
+Seja $t(E)$ a submatriz de transmissão que leva os canais do lead fonte aos canais do lead aterramento. Com $Q=t^\dagger t$, o fator de Fano é
 
 $$
-F(E)=\\frac{\\operatorname{Tr}[Q(1-Q)]}{\\operatorname{Tr}(Q)}.
-\\tag{R15a}
+F(E)=\frac{\operatorname{Tr}[Q(1-Q)]}{\operatorname{Tr}(Q)}.
+\tag{R15a}
 $$
 
-O denominador e a transmissao total fonte-aterrado e o numerador e o peso
-do ruido de disparo. Se a transmissao total for nula, o resultado e `NaN`.
+O denominador é a transmissão total entre os dois terminais.
 
 ## 6. Matriz de espalhamento
 
@@ -228,21 +185,16 @@ A autocarreira incorpora o fato de que o lead é semi-infinito. Ela tem parte im
 
 ### Equação R13 — Matriz de espalhamento
 
-A matriz de espalhamento combina todos os canais dos seis terminais:
+A matriz de espalhamento combina os dois canais dos terminais:
 
 $$
-S(E)=\left[S_{mn}(E)\right],\qquad m,n\in\{1,\ldots,6\},
+S(E)=\left[S_{mn}(E)\right],\qquad m,n\in\{1,2\},
 \tag{R13}
 $$
 
-simplificada como uma matriz por contatos. Para canais individuais, o elemento $S_{mn}^{\beta\alpha}(E)$ representa a amplitude de um estado injetado no canal $\alpha$ do terminal $n$ que emerge no canal $\beta$ do terminal $m$.
+Para canais individuais, $S_{mn}^{\beta\alpha}(E)$ representa a amplitude do estado injetado no canal $\alpha$ do terminal $n$ que emerge no canal $\beta$ do terminal $m$.
 
-As propriedades fundamentais são:
-
-- $SS^\dagger=I$ em ausência de perda;
-- $S$ é unitária;
-- os fluxos totais incidentes e emergentes satisfazem conservação;
-- $S$ contém tanto a fase quanto o módulo das amplitudes.
+Para os dois terminais, o único par distinto é $m=1,n=2$ além da direção reversa.
 
 ### Equação R14 — Condutância de Landauer
 
@@ -273,8 +225,6 @@ para um sistema com spin degenerado. Na implementação sem spin explícito, $G_
 - $T$ é adimensional;
 - $G/G_0$ coincide numericamente com $T$ quando o modelo ignora degenerescências;
 - $G$ possui unidade de condutância quando se inclui $G_0$.
-
-Para os seis terminais, os pares relevantes são todas as combinações distintas $m<n$, com $m,n=1,\ldots,6$.
 
 ## 7. Densidade local e distribuição espacial
 
@@ -546,47 +496,15 @@ O fluxo recomendado é:
 2. construir uma lattice quadrada em Kwant;
 3. selecionar os sítios da cavidade;
 4. adicionar hopping e potencial local;
-5. acoplar os três leads semi-infinitos;
+5. acoplar os dois leads semi-infinitos;
 6. verificar o número de canais propagantes;
-7. varrer uma faixa limitada de energia;
-8. calcular a matriz de espalhamento;
-9. calcular $T_{mn}$, $G_{mn}$ e os observáveis locais;
-10. resolver o problema fechado para referência;
-11. salvar os dados em arquivos `.npz`;
-12. realizar toda a plotagem em notebooks Jupyter.
-
-O cálculo numérico não deve ser realizado nos notebooks principais. Os notebooks devem apenas abrir arquivos `.npz`, validar metadados e produzir gráficos.
-
-### 13.2 Metadados mínimos dos `.npz`
-
-Cada arquivo de dados deve conter, sempre que aplicável:
-
-- `geometry` ou nome da geometria;
-- `size` ou $L_x,L_y$ da lattice;
-- `hopping` ou $t$;
-- `onsite` ou $\epsilon_i$;
-- `energies`;
-- `lead_width`;
-- `number_of_modes`;
-- arrays de transmissões ou condutâncias;
-- arrays de densidades locais;
-- arrays de correntes locais;
-- posições dos sítios;
-- metadados de normalização;
-- passos de discretização espectral ou geométrica.
-
-A ausência desses parâmetros impede uma comparação reprodutível entre cavidades.
-
-### 13.3 Estratégia de verificação
 
 A implementação mínima deve incluir:
 
-- visualização do floco deformado com seis terminais;
+- visualização do floco deformado com dois terminais;
 - teste de conservação da matriz de espalhamento;
 - comparação da corrente integrada com a transmissão;
-- pelo menos três energias representativas;
-- comparação da condutância entre os pares de terminais;
-- mapas de densidade e fluxo para cada terminal injetor;
+- mapas de densidade e fluxo para cada um dos dois terminais injetores;
 - refinamento qualitativo da lattice;
 - análise cautelosa do espectro fechado.
 
@@ -605,11 +523,11 @@ Não é suficiente escolher três valores arbitrários sem declarar o procedimen
 
 A entrega didática deverá incluir:
 
-1. figura do floco deformado com seis terminais destacados;
-2. matriz e curvas das transmissões dos quinze pares;
+1. figura do floco deformado com dois terminais destacados;
+2. matriz $2\times2$ e curva da transmissão entre os terminais;
 3. número de modos propagantes por lead;
-4. seis mapas de densidade por terminal injetor;
-5. seis mapas de fluxo por terminal injetor;
+4. dois mapas de densidade por terminal injetor;
+5. dois mapas de fluxo por terminal injetor;
 6. divergência local $D_i$ e conservação da corrente;
 7. resíduos de unitividade da matriz S;
 8. espectro fechado e histogramas de separação.
@@ -666,7 +584,7 @@ scripts/calculate_spectrum.py
   -> salva os dados espectrais
 
 scripts/calculate_lead_observables.py
-  -> integra transmissões, modos e observáveis locais dos seis leads
+  -> integra transmissões, modos e observáveis locais dos dois leads
 
 scripts/validate_convergence.py
   -> refina a lattice e verifica $SS^\dagger-I$ em toda a faixa

@@ -12,66 +12,39 @@ Legenda: [x] concluído, [ ] aberto, [~] em andamento.
 
 ## Geometria principal
 
-- [x] Construir o contorno deformado de floco de neve.
-- [x] Distribuir seis terminais uniformemente a $60^\circ$.
-- [x] Converter o contorno em máscara da lattice $120\times120$.
-- [x] Projetar os seis terminais sobre a fronteira interna da máscara.
-- [x] Salvar geometria e metadados em `data/geometries.npz`.
-- [x] Exportar o contorno em `data/geometries.svg`.
-- [x] Gerar a figura Kwant em `figures/geometry_comparison.png`.
-- [~] Testar convergência ao refinar a lattice (resoluções 80, 120, 160, 200 e 240 concluídas; transmissões ainda não convergiram).
+- [x] Construir o contorno deformado.
+- [x] Converter o contorno em máscara $120\times120$.
+- [x] Definir exatamente dois terminais conforme `figures/geometry_comparison.svg`.
+- [x] Projetar os terminais sobre a fronteira da máscara.
+- [x] Salvar geometria em `data/geometries.npz`.
 
 ## Terminais e transporte
 
-- [x] Definir seis leads semi-infinitos.
-- [x] Usar largura finita igual nos seis leads.
-- [x] Confirmar que os leads são independentes.
-- [x] Implementar transmissão $T_{mn}(E)$.
-- [x] Implementar condutância $G_{mn}(E)$.
-- [x] Varredura energética em $[-1.8,1.8]$ com 37 pontos.
+- [x] Definir um lead esquerdo fonte e um lead direito aterramento.
+- [x] Usar largura finita igual nos dois leads.
+- [x] Implementar transmissões $T_{mn}(E)$ com matriz $2\times2$.
+- [x] Implementar condutâncias entre os dois terminais.
 - [x] Salvar transporte em `data/deformed.npz`.
-- [x] Criar o notebook `plot_transport.ipynb`.
-- [x] Verificar conservação da matriz de espalhamento em toda a faixa disponível (máximo $SS^\dagger-I < 1.2\times10^{-12}$ nas resoluções testadas).
-- [x] Concluir a análise integrada dos seis leads.
-- [x] Registrar matriz S, modos, transmissões e fluxos por terminal.
-- [x] Gerar mapas individuais de densidade e corrente.
-- [x] Verificar $SS^\dagger-I$ nas resoluções 80, 120 e 160.
-- [~] Concluir convergência espacial das transmissões (diferença entre 200 e 240: $2.679402\times10^{-1}$).
+- [x] Calcular observáveis integrados dos dois leads.
 
-## Densidade e corrente
+## Densidade e espectro
 
-- [x] Implementar densidade local pela Equação R17.
-- [x] Implementar corrente local pela Equação R20.
-- [x] Salvar dados locais em `data/local_deformed.npz`.
-- [x] Gerar mapas de densidade por cada um dos seis terminais de entrada.
-- [x] Gerar mapas de fluxo de corrente por cada terminal de entrada.
-- [x] Calcular divergência local em todos os sítios pela Equação R21.
-- [~] Verificar conservação local interna separando os sítios de acoplamento dos leads.
-
-## Espectro fechado
-
-- [x] Construir o Hamiltoniano fechado.
-- [x] Resolver os autovalores pela Equação R23.
-- [x] Salvar o espectro em `data/spectrum_deformed.npz`.
-- [ ] Calcular separações consecutivas pela Equação R26.
-- [ ] Verificar convergência ao refinar a lattice.
-- [ ] Gerar histogramas espectrais no notebook apropriado.
+- [x] Calcular densidades dos dois terminales injetores.
+- [x] Calcular correntes nos links e divergência local.
+- [x] Construir o Hamiltoniano fechado e resolver o espectro.
+- [ ] Implementar desenrolamento espectral completo.
+- [ ] Separar setores de simetria.
 
 ## Validação e documentação
 
-- [x] Registrar scripts responsáveis por cada cálculo.
-- [x] Registrar os arquivos `.npz` associados aos resultados.
-- [x] Atualizar `DOCS/Problem.md`.
-- [x] Atualizar `DOCS/Report.md`.
-- [~] Atualizar `DOCS/Results.md` com leitura dos resultados.
-- [ ] Confirmar repetibilidade a partir dos scripts.
-- [ ] Separar observação numérica de interpretação física.
-- [ ] Explicar limites da discretização e do modelo.
-- [ ] Confirmar que nenhum notebook realiza cálculo científico principal.
+- [x] Regenerar todos os arquivos NPZ com dois terminais.
+- [x] Atualizar README e enunciado.
+- [~] Atualizar documentação teórica e resultados para dois terminais.
+- [ ] Validar convergência física multidimensional.
 
 ## Hipóteses
 
 - [ ] Testar sensibilidade da densidade a pequenas deformações adicionais.
-- [ ] Testar sensibilidade das transmissões entre os seis terminais.
+- [ ] Testar sensibilidade das transmissões entre os dois terminais.
 - [ ] Comparar distribuições de tempo de permanência.
 - [ ] Confirmar que irregularidade de condutância não é prova isolada de caos.

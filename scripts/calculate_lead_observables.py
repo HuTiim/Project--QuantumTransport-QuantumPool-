@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Calcula observáveis relacionados aos seis leads pelas Eqs. R13--R22.
+"""Calcula observáveis relacionados aos dois leads pelas Eqs. R13--R22.
 
 Este script não gera gráficos. Todas as tabelas são exportadas em `.npz`.
 """
@@ -103,7 +103,7 @@ def main() -> None:
         lattice_size=np.asarray(mask.shape),
         geometry=np.asarray("deformed"),
     )
-    print("Observáveis dos seis leads salvo em data/lead_observables.npz")
+    print("Observáveis dos dois leads salvo em data/lead_observables.npz")
 
 
 if __name__ == "__main__":

@@ -18,7 +18,7 @@ import calculate_transport as transport
 
 
 def build_resolution(size: int) -> tuple[np.ndarray, kwant.builder.FiniteSystem, np.ndarray, np.ndarray]:
-    """Constrói uma única máscara do floco deformado e seis leads proporcionais."""
+    """Constrói uma máscara deformada e dois leads proporcionais."""
     lattice_size = (size, size)
     contour = geometry.snowflake_contour()
     contour_lattice = geometry.contour_to_lattice(contour, lattice_size)

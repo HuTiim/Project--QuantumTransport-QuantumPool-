@@ -17,7 +17,7 @@ DATA_DIR = ROOT / "data"
 
 
 def make_system(mask: np.ndarray, terminals: np.ndarray, normals: np.ndarray, lead_width: int):
-    """Reconstrói o sistema aberto pela Eq. R2 e acopla seis leads pela Eq. R9."""
+    """Reconstrói o sistema aberto pela Eq. R2 e acopla dois leads pela Eq. R9."""
     lattice = kwant.lattice.square(norbs=1)
     height, width = mask.shape
     x_offset, y_offset = width // 2, height // 2
