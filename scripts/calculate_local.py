@@ -16,8 +16,13 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
 
 
-def make_system(mask: np.ndarray, terminals: np.ndarray, normals: np.ndarray, lead_width: int):
-    """Reconstrói o sistema aberto pela Eq. R2 e acopla dois leads pela Eq. R9."""
+def make_system(mask: np.ndarray, terminals: np.ndarray, normals: np.ndarray, lead_width: int, alpha: float = 1.0):
+    """Reconstrói o sistema aberto pela Eq. R2 e acopla os leads pela Eq. R9.
+
+    Para o terminal de entrada, o hopping efetivo do lead é $-\alpha$;
+    o terminal de saída mantém o hopping $-1$. A variação de $\alpha$ reproduz
+    uma barreira ajustável de acoplamento/tunelamento na interface de entrada.
+    """
     lattice = kwant.lattice.square(norbs=1)
     height, width = mask.shape
     x_offset, y_offset = width // 2, height // 2
@@ -51,7 +56,7 @@ def make_system(mask: np.ndarray, terminals: np.ndarray, normals: np.ndarray, le
         lead = kwant.Builder(symmetry)
         for site in interface:
             lead[site] = 0.0
-        lead[lattice.neighbors()] = -1.0
+        lead[lattice.neighbors()] = -alpha if nx < 0 else -1.0
         cavity.attach_lead(lead)
     return cavity.finalized(), lattice
 
@@ -77,17 +82,22 @@ def _flux_balance(current_operator, wavefunctions: np.ndarray) -> float:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--geometry", choices=("deformed",), default="deformed")
-    parser.add_argument("--energy", type=float, default=0.25)
+    parser.add_argument("--energy", type=float, default=0.1)
     parser.add_argument("--source", type=int, default=0)
     parser.add_argument("--lead-width", type=int, default=7)
+    parser.add_argument("--alpha", type=float, default=0.75,
+                        help="Hopping do lead de entrada: -alpha (saída permanece -1)")
     args = parser.parse_args()
+
+    if args.alpha <= 0:
+        raise ValueError("--alpha deve ser positivo")
 
     with np.load(DATA_DIR / "geometries.npz") as geometry:
         mask = geometry["mask"]
         terminals = geometry["terminals_lattice"]
         normals = geometry["terminal_normals"]
 
-    system, lattice = make_system(mask, terminals, normals, args.lead_width)
+    system, lattice = make_system(mask, terminals, normals, args.lead_width, args.alpha)
     lead_count = len(system.leads)
     wave_function = kwant.wave_function(system, args.energy)
     current_operator = kwant.operator.Current(system)
@@ -157,6 +167,8 @@ def main() -> None:
         conservation_max=conservation_max,
         internal_mean=internal_mean,
         internal_max=internal_max,
+        lead_width=np.asarray(args.lead_width),
+        alpha=np.asarray(args.alpha),
     )
     print(f"Dados locais salvo em data/local_{args.geometry}.npz")
 

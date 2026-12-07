@@ -24,14 +24,19 @@ def main() -> None:
     parser.add_argument("--e-max", type=float, default=1.8)
     parser.add_argument("--energy-count", type=int, default=37)
     parser.add_argument("--lead-width", type=int, default=7)
+    parser.add_argument("--alpha", type=float, default=0.75,
+                        help="Hopping do lead de entrada: -alpha (saída permanece -1)")
     args = parser.parse_args()
+
+    if args.alpha <= 0:
+        raise ValueError("--alpha deve ser positivo")
 
     with np.load(DATA_DIR / "geometries.npz") as geometry:
         mask = geometry["mask"]
         terminals = geometry["terminals_lattice"]
         normals = geometry["terminal_normals"]
 
-    system, lattice = make_system(mask, terminals, normals, args.lead_width)
+    system, lattice = make_system(mask, terminals, normals, args.lead_width, args.alpha)
     energies = np.linspace(args.e_min, args.e_max, args.energy_count)
     lead_count = len(system.leads)
 
@@ -100,6 +105,7 @@ def main() -> None:
         pair_names=pair_names,
         lead_count=np.asarray(lead_count),
         lead_width=np.asarray(args.lead_width),
+        alpha=np.asarray(args.alpha),
         lattice_size=np.asarray(mask.shape),
         geometry=np.asarray("deformed"),
     )

@@ -32,8 +32,8 @@ Legenda: [x] concluído, [ ] aberto, [~] em andamento.
 - [x] Calcular densidades dos dois terminales injetores.
 - [x] Calcular correntes nos links e divergência local.
 - [x] Construir o Hamiltoniano fechado e resolver o espectro.
-- [ ] Implementar desenrolamento espectral completo.
-- [ ] Separar setores de simetria.
+- [x] Implementar desenrolamento espectral completo.
+- [x] Separar setores de simetria.
 
 ## Validação e documentação
 
@@ -44,7 +44,7 @@ Legenda: [x] concluído, [ ] aberto, [~] em andamento.
 
 ## Hipóteses
 
-- [ ] Testar sensibilidade da densidade a pequenas deformações adicionais.
-- [ ] Testar sensibilidade das transmissões entre os dois terminais.
-- [ ] Comparar distribuições de tempo de permanência.
-- [ ] Confirmar que irregularidade de condutância não é prova isolada de caos.
+- [x] Testar sensibilidade da densidade a pequenas deformações adicionais.
+- [x] Testar sensibilidade das transmissões entre os dois terminais.
+- [x] Comparar distribuições de tempo de permanência por quantis e testes não paramétricos.
+- [x] Confirmar que irregularidade de condutância não é prova isolada de caos.

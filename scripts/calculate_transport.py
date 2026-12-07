@@ -32,8 +32,13 @@ def add_semi_infinite_leads(
     terminal_positions: np.ndarray,
     terminal_normals: np.ndarray,
     lead_width: int = 7,
+    alpha: float = 1.0,
 ) -> kwant.builder.FiniteSystem:
-    """Acopla os dois contatos semi-infinitos às interfaces da Eq. R9."""
+    """Acopla dois contatos pela Eq. R9, com hopping ajustável no lead de entrada.
+
+    O terminal com normal voltada para a esquerda usa hopping $-\alpha$;
+    o terminal de saída conserva o hopping $-1$ da lattice.
+    """
     height, width = mask.shape
     x_offset = width // 2
     y_offset = height // 2
@@ -57,7 +62,7 @@ def add_semi_infinite_leads(
         lead = kwant.Builder(symmetry)
         for site in interface_sites:
             lead[site] = 0.0
-        lead[lattice.neighbors()] = -1.0
+        lead[lattice.neighbors()] = -alpha if nx < 0 else -1.0
         cavity.attach_lead(lead)
 
     return cavity.finalized()
@@ -91,6 +96,7 @@ def calculate_geometry(
     geometry_name: str,
     energies: np.ndarray,
     lead_width: int,
+    alpha: float = 1.0,
 ) -> dict[str, np.ndarray]:
     """Calcula transmissores $T_{mn}$ e condutâncias pelas Eqs. R14--R15."""
     with np.load(DATA_DIR / "geometries.npz") as geometry:
@@ -100,7 +106,7 @@ def calculate_geometry(
 
     cavity, lattice = make_cavity_from_mask(mask)
     system = add_semi_infinite_leads(
-        cavity, lattice, mask, terminals, normals, lead_width
+        cavity, lattice, mask, terminals, normals, lead_width, alpha
     )
 
     lead_count = len(terminals)
@@ -130,7 +136,7 @@ def calculate_geometry(
         "row_sums": np.nansum(transmissions, axis=1),
         "column_sums": np.nansum(transmissions, axis=2),
         "lead_width": np.asarray(lead_width),
-        "geometry": np.asarray(geometry_name),
+        "alpha": np.asarray(alpha),
     }
 
 
@@ -141,14 +147,18 @@ def main() -> None:
     parser.add_argument("--e-max", type=float, default=1.8)
     parser.add_argument("--energy-count", type=int, default=37)
     parser.add_argument("--lead-width", type=int, default=7)
+    parser.add_argument("--alpha", type=float, default=1.0,
+                        help="Hopping do lead de entrada: -alpha (saída permanece -1)")
     args = parser.parse_args()
 
+    if args.alpha <= 0:
+        raise ValueError("--alpha deve ser positivo")
     if args.energy_count < 2:
         raise ValueError("--energy-count deve ser pelo menos 2")
 
     energies = np.linspace(args.e_min, args.e_max, args.energy_count)
     energies[np.abs(energies) < 1e-10] = np.nextafter(0.0, 1.0)
-    result = calculate_geometry(args.geometry, energies, args.lead_width)
+    result = calculate_geometry(args.geometry, energies, args.lead_width, args.alpha)
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     np.savez(DATA_DIR / f"{args.geometry}.npz", **result)

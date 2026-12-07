@@ -151,6 +151,17 @@ O intervalo energético usado deverá ser restrito a uma região em que:
 
 Isso pode ser verificado observando o espectro dos leads ou o número de canais propagantes calculado pelo Kwant.
 
+### Equação R12 — Barreira de tunelamento no lead de entrada
+
+Para representar uma barreira ajustável no acoplamento de entrada, define-se o parâmetro positivo $\alpha$ no hopping efetivo do lead esquerdo:
+
+$$
+t_{in}(\alpha)=-\alpha, \qquad t_{out}=-1.
+\tag{R12}
+$$
+
+Aqui, $\alpha=1$ corresponde ao acoplamento uniforme original. Valores $0<\alpha<1$ reduzem o acoplamento entre a cavidade e o lead de entrada; valores $\alpha>1$ o aumentam. O parâmetro deve ser registrado nos metadados `.npz` e varia independentemente da largura do lead.
+
 ### Equacao R15a - Fator de Fano bidirecional
 
 Seja $t(E)$ a submatriz de transmissão que leva os canais do lead fonte aos canais do lead aterramento. Com $Q=t^\dagger t$, o fator de Fano é
@@ -370,6 +381,23 @@ Uma amostra isolada de $s_n$ ou $r_n$ não prova integração ou regularidade cl
 - separação de simetrias;
 - convergência com a discretização;
 - identificação clara da classe de espectro utilizada.
+
+### Equação R26a — Desenrolamento da densidade média
+
+O espectro fechado é desenrolado antes da estatística de separações. Seja $N(E)$ o número cumulativo de níveis dentro de uma janela central. A densidade suavizada é aproximada por
+
+$$
+\bar N(E)=\operatorname{Pol}_{k}(E;\{E_n\}),
+\qquad
+\sigma_n=\bar N(E_{n+1})-\bar N(E_n),
+\qquad
+s_n=\frac{\sigma_n}{\langle\sigma\rangle},
+\tag{R26a}
+$$
+
+onde $\langle\sigma\rangle$ é a média dos separações dentro da janela e uma margem das bordas é excluída para reduzir deformação por contorno. O polinômio é ajustado sem usar as bordas espectrais da amostra.
+
+Quando há uma reflexão espacial exata, o Hamiltoniano deve ser diagonalizado separadamente nos subespaços par e ímpar antes da aplicação de R26a. Misturar setores de simetria cria níveis aparentes mais próximos de Poisson e invalida a interpretação direta da repulsão.
 
 ## 10. Tempo de permanência
 

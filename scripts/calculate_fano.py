@@ -46,7 +46,12 @@ def main() -> None:
     parser.add_argument("--e-max", type=float, default=1.8)
     parser.add_argument("--energy-count", type=int, default=37)
     parser.add_argument("--lead-width", type=int, default=7)
+    parser.add_argument("--alpha", type=float, default=0.75,
+                        help="Hopping do lead de entrada: -alpha (saída permanece -1)")
     args = parser.parse_args()
+
+    if args.alpha <= 0:
+        raise ValueError("--alpha deve ser positivo")
 
     with np.load(DATA_DIR / "geometries.npz") as geometry:
         mask = geometry["mask"]
@@ -59,7 +64,7 @@ def main() -> None:
     source_leads = np.asarray([int(np.flatnonzero(normals[:, 0] < 0)[0])])
     ground_leads = np.asarray([int(np.flatnonzero(normals[:, 0] > 0)[0])])
 
-    system, _ = make_system(mask, terminals, normals, args.lead_width)
+    system, _ = make_system(mask, terminals, normals, args.lead_width, args.alpha)
     energies = np.linspace(args.e_min, args.e_max, args.energy_count)
     fano = np.full(energies.size, np.nan)
     total = np.full(energies.size, np.nan)
@@ -91,7 +96,7 @@ def main() -> None:
         transmission_eigenvalues=eigenvalue_table, channel_count=channel_count,
         source_leads=source_leads, ground_leads=ground_leads,
         lead_width=np.asarray(args.lead_width), lattice_size=np.asarray(mask.shape),
-        geometry=np.asarray("deformed"),
+        alpha=np.asarray(args.alpha),
     )
     print("Fator de Fano de dois terminais salvo em data/fano.npz")
 
