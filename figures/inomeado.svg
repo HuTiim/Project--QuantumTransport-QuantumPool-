@@ -23,9 +23,9 @@
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#d1d1d1"
      inkscape:document-units="mm"
-     inkscape:zoom="0.77415123"
-     inkscape:cx="399.79269"
-     inkscape:cy="569.01027"
+     inkscape:zoom="1.5483025"
+     inkscape:cx="310.98575"
+     inkscape:cy="520.24719"
      inkscape:window-width="1856"
      inkscape:window-height="1016"
      inkscape:window-x="0"
@@ -33,7 +33,25 @@
      inkscape:window-maximized="1"
      inkscape:current-layer="layer1" />
   <defs
-     id="defs1" />
+     id="defs1">
+    <inkscape:path-effect
+       effect="fillet_chamfer"
+       id="path-effect31"
+       is_visible="true"
+       lpeversion="1"
+       nodesatellites_param="F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1 @ F,0,0,1,0,0,0,1"
+       radius="0"
+       unit="px"
+       method="auto"
+       mode="F"
+       chamfer_steps="1"
+       flexible="false"
+       use_knot_distance="true"
+       apply_no_radius="true"
+       apply_with_radius="true"
+       only_selected="false"
+       hide_knots="false" />
+  </defs>
   <g
      inkscape:label="Camada 1"
      inkscape:groupmode="layer"
@@ -44,35 +62,36 @@
        id="path2" />
     <path
        style="fill:#000000;stroke-width:0.264583"
-       d="M 100.48101,135.34177 66.98734,151.06329"
+       d="M 64.08228,96.379742 30.588606,112.10126"
        id="path5" />
+    <path
+       style="fill:#000000;stroke:#000000;stroke-width:0.264583"
+       d="M 30.417722,145.59494 Z"
+       id="path8" />
+    <path
+       style="fill:#ffffff;stroke:#000000;stroke-width:0.264951"
+       id="rect29"
+       width="61.51862"
+       height="22.619892"
+       x="55.879929"
+       y="128.67738"
+       inkscape:path-effect="#path-effect31"
+       sodipodi:type="rect"
+       d="M 67.189875,128.67738 H 106.0886 c 6.26571,0 11.30995,5.04424 11.30995,11.30995 0,6.26571 -5.04424,11.30995 -11.30995,11.30995 H 67.189875 c -6.26571,0 -11.309946,-5.04424 -11.309946,-11.30995 0,-6.26571 5.044236,-11.30995 11.309946,-11.30995 z"
+       ry="11.309946" />
     <rect
-       style="fill:#ffffff;stroke-width:0.264583;stroke:#000000"
-       id="rect5"
-       width="89.544296"
-       height="65.278481"
-       x="58.443035"
-       y="114.49368" />
+       style="fill:#0000ff;stroke:#000000;stroke-width:0.264583"
+       id="rect31"
+       width="8.886076"
+       height="3.9303796"
+       x="48.189877"
+       y="137.56329" />
     <rect
-       style="fill:#0000ff;stroke:#0000ff;stroke-width:0.264583"
-       id="rect6"
-       width="16.405064"
-       height="18.113924"
-       x="145.93669"
-       y="138.07594" />
-    <rect
-       style="fill:#0000ff;stroke:#0000ff;stroke-width:0.264583"
-       id="rect7"
-       width="16.405064"
-       height="18.113924"
-       x="45.455685"
-       y="137.73416" />
-    <ellipse
-       style="fill:#000000;stroke-width:0.264583"
-       id="path1"
-       cx="103.38608"
-       cy="147.13292"
-       rx="9.7405071"
-       ry="11.79114" />
+       style="fill:#0000ff;stroke:#000000;stroke-width:0.264583"
+       id="rect32"
+       width="8.886076"
+       height="3.9303796"
+       x="116.20254"
+       y="137.56329" />
   </g>
 </svg>

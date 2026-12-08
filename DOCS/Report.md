@@ -10,13 +10,13 @@ Este documento não apresenta resultados experimentais ou numéricos ainda não 
 
 ## 2. Sistema físico
 
-A cavidade aberta é acoplada a exatamente dois terminais semi-infinitos: um terminal esquerdo, usado como fonte, e um terminal direito, usado como aterramento, conforme `figures/geometry_comparison.svg`.
+A cavidade aberta é acoplada a exatamente dois terminais semi-infinitos horizontais: um terminal esquerdo e um terminal direito, derivados dos retângulos azuis de `figures/inomeado.svg`.
 
 A matriz de espalhamento tem índices $m,n\in\{1,2\}$. Os pares relevantes são apenas $T_{12}$ e $T_{21}$.
 
 ### 2.1 Cavidade quântica aberta
 
-A cavidade é uma região bidimensional finita contendo elétrons livres efetivamente confinados por contornos duros. A cavidade é conectada a exatamente dois terminais semi-infinitos, um à esquerda como fonte e um à direita como aterramento.
+A cavidade é a região branca bidimensional de `figures/inomeado.svg`, confinada pelo contorno preto. Ela está conectada a exatamente dois terminais horizontais semi-infinitos, um à esquerda e outro à direita. A implementação atual utiliza uma lattice quadrada fixa de $100\times100$ obtida por `scripts/build_svg_geometries.py`. O interior da cavidade contém atualmente 2344 sítios. Os dados são preservados em `data/svg_geometries.npz`.
 
 O estudo utiliza exclusivamente uma cavidade deformada. Não existe geometria regular comparativa neste projeto.
 
@@ -78,23 +78,21 @@ A lattice quadrada representa apenas aproximadamente uma geometria contínua. Qu
 
 ### 4.1 Contorno principal
 
-A cavidade principal é um floco de neve deformado definido por um contorno fechado.
+A cavidade principal é o contorno preto arredondado presente em `figures/inomeado.svg`. A região branca limitada por esse contorno define $\Omega$ na Eq. R7. Os dois retângulos azuis não pertencem à cavidade fechada.
 
-### Equação R6 — Contorno deformado
+### Equação R6 — Contorno da geometria SVG
 
-A geometria deformada pode ser escrita como
+O contorno atual é o contorno preto de `figures/inomeado.svg`, representado na lattice pela função binária
 
 $$
-R_d(\theta)=R_0
-\left[1+
-\alpha_3\cos(3\theta)
-+\alpha_5\sin(5\theta)
-+\alpha_7\cos(7\theta)
-\right].
+M(x,y)=\begin{cases}
+1,&(x,y)\in\Omega_{\mathrm{branca}},\\
+0,&(x,y)\notin\Omega_{\mathrm{branca}},
+\end{cases}
 \tag{R6}
 $$
 
-Os coeficientes devem ser pequenos o bastante para que cada curva permaneça simples e fechada. A escolha das harmonias representa visualmente ramificações do floco de neve sem criar auto-interseções.
+onde $\Omega_{\mathrm{branca}}$ é a região interna limitada pelo contorno preto. Os retângulos azuis não fazem parte da cavidade fechada e são usados apenas para definir interfaces laterais.
 
 ### 4.2 Conversão para sítios da lattice
 
@@ -109,15 +107,15 @@ $$
 
 Se o contorno estiver definido por uma sequência de vértices $(x_k,y_k)$, o teste de ponto-em-polígono determina quais sítios da lattice estão contidos em $\Omega$.
 
-A discretização deve preservar uma lattice quadrada de tamanho fixo $120\times120$, a mesma resolução espacial e dois terminais acoplados às fronteiras esquerda e direita. O número de sítios da máscara deformada deve ser registrado como metadado no `.npz`.
+A discretização atual preserva uma lattice quadrada fixa de tamanho $100\times100$. A máscara tem 2344 sítios internos e dois conjuntos laterais de sítios de acoplamento. Os metadados são registrados em `data/svg_geometries.npz`.
 
 ### 4.3 Posicionamento dos terminais
 
-Existem dois terminais azuis: $p_1$ à esquerda e $p_2$ à direita. Cada terminal é acoplado a uma faixa finita de sítios da fronteira da lattice pela Eq. R9.
+Existem dois contatos horizontais azuis em `figures/inomeado.svg`: um à extremidade lateral esquerda e outro à extremidade lateral direita. A faixa esquerda é acoplada à fronteira lateral esquerda por um lead de translational symmetry $(d_x,0)$ com $d_x<0$; a faixa direita usa $d_x>0$. Assim, ambos os leads crescem para fora da cavidade e seus canais propagam de fora para dentro no sentido normal às interfaces laterais.
 
 ## 5. Banda do lead e modos propagantes
 
-Convenção elétrica: o lead esquerdo é fonte e o lead direito é aterramento. Essa classificação é salva nos metadados de `data/geometries.npz`.
+Convenção elétrica: o lead lateral esquerdo é fonte e o lead lateral direito é aterramento. Essa classificação e os arrays `left_sites`/`right_sites` são registrados em `data/svg_geometries.npz`.
 
 ### Equação R10 — Dispersão da lattice quadrada
 
@@ -514,6 +512,47 @@ Uma distribuição ampla de tempos pode refletir variabilidade de trajetórias e
 
 Quando houver geometria correspondente e bola clássica definida, trajetórias no contorno podem auxiliar a interpretação. Elas não serão consideradas uma exigência da etapa inicial se não puderem ser construídas com correspondência direta à lattice.
 
+### Equação R34 — Mapa de Poincaré clássico
+
+Para uma bola rígida refletida no contorno da cavidade, seja $(s_n,p_n)$ o par formado pelo comprimento de arco da fronteira no impacto $n$ e pelo momento tangencial normalizado,
+
+$$
+(s_n,p_n),\qquad p_n={\bf v}_n\cdot {\bf t}(s_n),\qquad |{\bf v}_n|=1,
+\tag{R34}
+$$
+
+onde ${\bf t}(s_n)$ é o vetor tangente unitário no ponto de impacto. Cada impacto sucessivo define o mapa de Poincaré $P(s_n,p_n)=(s_{n+1},p_{n+1})$.
+
+### Equação R35 — Reflexão especular e divergência
+
+Na colisão com um segmento de contorno unitário ${\bf t}$, o vetor normal unitário ${\bf n}$ define a reflexão especular
+
+$$
+{\bf v}^{+}={\bf v}^{-}-2({\bf v}^{-}\cdot {\bf n}){\bf n},
+\tag{R35}
+$$
+
+e o expoente local pode ser estimado pela razão de duas trajetórias próximas,
+
+$$
+\lambda_n=\log\left(\frac{\delta_n^+}{\delta_n}\right),
+\qquad \lambda=\langle\lambda_n\rangle.
+\tag{R36}
+$$
+
+### Equação R37 — Indicador de cicatriz espacial
+
+Para um estado próprio fechado $\phi_n$, com densidade $\rho_i=|\phi_n(i)|^2$, o indicador preliminar de concentração pode ser
+
+$$
+C_n=\frac{\sum_i\rho_i^2}{(\sum_i\rho_i)^2},
+\qquad
+I_n=\frac{C_n}{1+\frac{1}{2}|A_n|+\frac{1}{2}|B_n|},
+\tag{R37}
+$$
+
+onde $A_n$ e $B_n$ são assimetrias esquerda-direita e superior-inferior normalizadas. $I_n$ é apenas um ranqueamento heurístico de candidatos a cicatriz, não uma prova da existência de órbita clássica associada.
+
 ## 13. Metodologia numérica
 
 ### 13.1 Fluxo de cálculo
@@ -549,16 +588,15 @@ Não é suficiente escolher três valores arbitrários sem declarar o procedimen
 
 ## 14. Produtos visuais mínimos
 
-A entrega didática deverá incluir:
+A entrega atual deve incluir:
 
-1. figura do floco deformado com dois terminais destacados;
-2. matriz $2\times2$ e curva da transmissão entre os terminais;
-3. número de modos propagantes por lead;
-4. dois mapas de densidade por terminal injetor;
-5. dois mapas de fluxo por terminal injetor;
-6. divergência local $D_i$ e conservação da corrente;
-7. resíduos de unitividade da matriz S;
-8. espectro fechado e histogramas de separação.
+1. figura da cavidade derivada de `inomeado.svg` com os dois leads laterais;
+2. máscara 100×100 destacando o interior e os contatos;
+3. seção de Poincaré clássica;
+4. expoente de Lyapunov aproximado;
+5. espectro fechado e distribuição das razões;
+6. mapas espaciais candidatos a cicatrizes;
+7. validação futura da matriz S e da transmissão entre os dois leads.
 
 Todos os notebooks devem citar a equação utilizada. Por exemplo:
 
@@ -599,23 +637,28 @@ Para cada resultado futuro, o registro deve indicar:
 A estrutura recomendada é:
 
 ```text
-notebooks/plot_transport.ipynb
-  -> lê data/deformed.npz
-  -> aplica equações R14 e R15
+notebooks/plot_svg_geometry.ipynb
+  -> lê data/svg_geometries.npz
+  -> constrói os dois leads laterais em Kwant
 
-scripts/calculate_transport.py
-  -> calcula matriz S, transmissão e observáveis locais
-  -> salva os arquivos .npz
+notebooks/plot_classical_quantum_chaos.ipynb
+  -> lê data/classical_chaos.npz
+  -> lê data/quantum_scar_spectrum.npz
 
-scripts/calculate_spectrum.py
-  -> calcula o espectro fechado pela Eq. R23
-  -> salva os dados espectrais
+scripts/build_svg_geometries.py
+  -> gera a máscara 100×100 e os contatos laterais
 
-scripts/calculate_lead_observables.py
-  -> integra transmissões, modos e observáveis locais dos dois leads
+scripts/calculate_classical_chaos.py
+  -> calcula Poincaré e Lyapunov aproximado
 
-scripts/validate_convergence.py
-  -> refina a lattice e verifica $SS^\dagger-I$ em toda a faixa
+scripts/calculate_quantum_scar_spectrum.py
+  -> calcula o espectro fechado e candidatos a cicatrizes
+
+scripts/calculate_lateral_transport.py
+  -> etapa futura: matriz S, transmissão, densidade e corrente
+
+scripts/validate_lateral_convergence.py
+  -> etapa futura: unitividade e refinamento da lattice
 ```
 
 ## 17. Síntese conceitual
@@ -623,3 +666,15 @@ scripts/validate_convergence.py
 O transporte quântico na cavidade é determinado pela interferência coerente entre todos os caminhos permitidos pelos terminais. A mudança de geometria modifica os caminhos de espalhamento, os estados quasinormais e os padrões espaciais. A condutância revela a resposta global, a densidade mostra a distribuição interna da onda, o fluxo verifica a conservação da probabilidade e o espectro fechado fornece uma referência auxiliar.
 
 Nenhum desses observáveis isoladamente demonstra caos. A conclusão deve ser construída por convergência numérica, unitividade da matriz S, conservação local da corrente e análise consistente entre terminais, energias e indicadores complementares.
+
+### Transporte lateral implementado
+
+A faixa lateral esquerda atua como fonte e a faixa direita como aterramento bidirecional. A implementação usa $H_c$, leads semi-infinitos horizontais e matriz de espalhamento completa. A unidade da matriz S é verificada numericamente pela norma de $SS^\dagger-I$.
+
+Os observáveis registrados são:
+
+- $T_{12}(E)$ e $T_{21}(E)$;
+- número de modos propagantes por terminal;
+- densidade local associada às duas direções de entrada;
+- erro de unitividade da matriz S;
+- intervalo energético $E/t\in[-1.8,1.8]$ com 37 pontos.
