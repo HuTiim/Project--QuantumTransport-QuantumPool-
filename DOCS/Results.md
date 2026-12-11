@@ -1,51 +1,83 @@
 # Results
 
-## Resultado G1 — Geometria lateral de `inomeado.svg`
+## Resultado G1 — Geometria lateral
 
-- Equações: R6--R9.
+- Equações: R6–R7.
 - Cálculo: `scripts/build_svg_geometries.py`.
 - Dados: `data/svg_geometries.npz`.
 - Plotagem: `notebooks/plot_svg_geometry.ipynb`.
 - Grade: $100\times100$.
 - Sítios internos: 2344.
-- Contato lateral esquerdo: 6 sítios na execução atual.
-- Contato lateral direito: 6 sítios na execução atual.
+- Contatos laterais: 6 sítios em cada lado.
 
-O interior branco da geometria SVG é rasterizado como cavidade. Os retângulos azuis são projetados sobre as laterais esquerda e direita e os leads horizontais crescem para fora da cavidade.
+A região branca é convertida em cavidade e os retângulos azuis são associados às interfaces laterais esquerda e direita.
 
-## Resultado Q2 — Seção de Poincaré e cicatrizes iniciais
+## Resultado F1 — Fator de Fano bidirecional
 
-- Equações: R34--R37.
-- Cálculo clássico: `scripts/calculate_classical_chaos.py`.
-- Cálculo espectral: `scripts/calculate_quantum_scar_spectrum.py`.
-- Dados: `data/classical_chaos.npz`, `data/quantum_scar_spectrum.npz`.
-- Plotagem: `notebooks/plot_classical_quantum_chaos.ipynb`.
-- Semente clássica: 20261208; 60 trajetórias com até 180 impactos.
-- Espectro fechado: 500 estados resolvidos pelo Hamiltoniano tight-binding.
+- Equações: R15a–R15b.
+- Cálculo: `scripts/calculate_fano.py`.
+- Dados: `data/fano_transport.npz`.
+- Plotagem: `notebooks/plot_fano.ipynb`.
+- Energia: $E/t\in[-1.8,1.8]$, com 401 pontos.
 
-A seção de Poincaré contém 10080 impactos válidos. O expoente médio aproximado foi $\lambda=3.9707$, mas continua dependente da discretização e da renormalização. O espectro desenrolado contém 498 razões; a média foi $\langle r_{NNS}\rangle=0.386$ e o desvio padrão foi $0.268$.
+Os resultados de 401 energias são:
 
-Os estados classificados pelo indicador R37 são candidatos a cicatrizes. Esta etapa não demonstra caos clássico ou quântico isoladamente.
+- Fano LR médio: $0.262013$;
+- Fano RL médio: $0.262013$;
+- Fano simétrico médio: $0.262013$;
+- intervalo do Fano simétrico: $0.044576$–$0.704287$;
+- erro máximo de unitividade: $1.535\times10^{-12}$.
 
-## Resultado T2 — Transporte lateral Kwant
+A média aproxima-se da referência simétrica $F=0.25$, mas não constitui prova isolada de caos quântico.
 
-- Equações: R10--R22.
-- Cálculo: `scripts/calculate_lateral_transport.py`.
-- Dados: `data/lateral_transport.npz`.
-- Notebook: `notebooks/plot_complete_chaos_transport.ipynb`.
-- Grade: $100\times100$.
-- Energia: $E/t\in[-1.8,1.8]$, com 37 pontos.
+## Resultado T1 — Transporte lateral completo
 
-A transmissão cruzada esquerda→direita e direita→esquerda possui média $2.1685$, máximo $3.1447$ e 37 valores calculados. Os dois sentidos são praticamente recíprocos. O número de modos variou de 6 a 12 por lead na faixa energética.
+- Equações: R13–R22.
+- Cálculo: `scripts/calculate_quantum_transport.py`.
+- Dados: `data/quantum_transport.npz`.
+- Plotagem: `notebooks/plot_fano.ipynb`.
+- Grade: $100\times100$, 2344 sítios internos.
+- Energia: $E/t\in[-1.8,1.8]$, com 401 pontos.
+- Mapas locais: nove energias representativas em cada direção de entrada.
 
-O erro máximo de unitividade foi $2.538\times10^{-12}$, compatível com conservação da matriz S no esquema numérico adotado. Os mapas laterais de densidade foram calculados para os dois sentidos de entrada.
+### Transmissão e modos
 
-## Resultado clássico-quântico final
+- transmissão média LR: $2.263742$;
+- transmissão média RL: $2.263742$;
+- diferença máxima LR-RL: $3.303\times10^{-12}$;
+- canais propagantes: de 3 a 6 por terminal;
+- erro máximo de unitividade: $1.535\times10^{-12}$.
 
-A seção de Poincaré contém 50700 impactos de 180 trajetórias com até 300 colisões. O Lyapunov médio aproximado é $\lambda=4.6070$.
+### Densidade local
 
-O espectro fechado contém 1200 estados e 916 razões desenroladas. A média das razões foi $\langle r_{NNS}\rangle=0.37451$. Contra Poisson, o teste KS teve $p=3.5817\times10^{-112}$; contra GOE, $p=2.4045\times10^{-238}$.
+As funções de onda espalhadas produzidas pelo Kwant foram usadas para calcular $|\psi(E)|^2$ nos sítios da cavidade. Foram gerados nove mapas para entrada pela esquerda e nove mapas para entrada pela direita.
 
-Ambas as referências simples são rejeitadas nesta amostra, mas isso não estabelece GOE nem caos por si só. Os mapas candidatos a cicatrizes mostram estruturas localizadas em bandas laterais; a associação definitiva depende de órbitas periódicas clássicas no mesmo contorno.
+Figura:
 
-Conclusão: o sistema apresenta evidências multidimensionais compatíveis com transporte complexo, dispersão clássica e concentração quântica, mas uma classificação definitiva exige convergência da fronteira, setores de simetria e ampliação espectral no modelo lateral.
+![Densidades locais do transporte](../figures/quantum_transport_density_maps.png)
+
+### Corrente local
+
+A corrente foi calculada nos enlaces da lattice com `kwant.operator.Current` e agregada em uma grade espacial para produzir setas normalizadas.
+
+Figura:
+
+![Mapa de fluxo da corrente quântica](../figures/quantum_transport_current_flow.png)
+
+## Figuras do transporte
+
+![Espectro de transmissão, canais, Fano e unitividade](../figures/quantum_transport_spectrum.png)
+
+![Fator de Fano bidirecional](../figures/fano_transport.png)
+
+## Conclusão da entrega
+
+O estudo realizado permite afirmar que:
+
+1. a matriz de espalhamento foi unitária dentro da precisão numérica;
+2. a transmissão foi praticamente recíproca;
+3. o número de modos propagantes ficou entre 3 e 6;
+4. o Fano médio ficou próximo de $0.25$;
+5. densidade e corrente foram calculadas para as duas entradas.
+
+Não foi realizado neste repositório um cálculo clássico de Poincaré, Lyapunov, espectro fechado estatístico, cicatrizes, ensemble RMT, atraso Wigner–Smith, ressonâncias, Weyl fractal, Husimi ou controle retangular. Portanto, esses temas não são apresentados como resultados deste projeto.

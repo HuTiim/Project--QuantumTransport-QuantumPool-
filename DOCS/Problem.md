@@ -1,64 +1,67 @@
 # Problem
 
-## 1. Enunciado
+## 1. Objetivo
 
-Investigar o caos clássico e quântico em uma cavidade bidimensional derivada de `figures/inomeado.svg`. A região branca interna ao contorno preto constitui o sistema bilhar. Dois retângulos azuis são convertidos em leads Kwant horizontais semi-infinitos acoplados às laterais esquerda e direita.
+Investigar o transporte quântico em uma cavidade bidimensional aberta derivada de `figures/inomeado.svg`. A região branca limitada pelo contorno preto constitui a cavidade; dois retângulos azuis definem os contatos laterais esquerdo e direito.
 
-O sistema é modelado por uma lattice tight-binding quadrada com hopping unitário entre primeiros vizinhos. A cavidade fechada utiliza Hamiltoniano hermitiano com $\epsilon_i=0$; o sistema aberto acrescenta os dois leads externos.
+## 2. Modelo
 
-A temperatura é zero e não há campo magnético externo.
-
-A pergunta central é:
-
-> Como a geometria lateralmente aberta modifica o transporte, a dinâmica clássica, o espectro fechado e a distribuição espacial dos estados quânticos do bilhar?
-
-## 2. Modelo físico
+O sistema é representado por uma lattice tight-binding quadrada:
 
 $$
-H=\sum_i \epsilon_i c_i^\dagger c_i - t \sum_{\langle i,j \rangle} (c_i^\dagger c_j + c_j^\dagger c_i).
-$$.
+H=\sum_i \epsilon_i c_i^\dagger c_i-t\sum_{\langle i,j\rangle}(c_i^\dagger c_j+c_j^\dagger c_i).
+$$
 
-Adota-se $a=1$, $t=1$ e $\epsilon_i=0$ dentro da cavidade.
+Adota-se $a=1$, $t=1$ e $\epsilon_i=0$ nos sítios internos da cavidade.
 
-## 3. Geometria atual
+## 3. Geometria implementada
 
-- Arquivo de entrada: `figures/inomeado.svg`.
-- Interior branco: região permitida da cavidade.
-- Contorno preto: fronteira rígida da cavidade.
-- Retângulo azul esquerdo: lead externo esquerdo.
-- Retângulo azul direito: lead externo direito.
-- Grade numérica atual: $100	imes100$.
-- Cálculo: `scripts/build_svg_geometries.py`.
-- Dados: `data/svg_geometries.npz`.
-- Notebook de visualização: `notebooks/plot_svg_geometry.ipynb`.
+- arquivo de entrada: `figures/inomeado.svg`;
+- lattice: $100\times100$;
+- sítios internos: 2344;
+- lead esquerdo: acoplado à lateral esquerda;
+- lead direito: acoplado à lateral direita;
+- ambos os leads são horizontais e semi-infinitos;
+- sem campo magnético;
+- temperatura zero;
+- faixa estudada: $E/t\in[-1.8,1.8]$.
 
-Os leads são horizontais e semi-infinitos. Suas interfaces estão nas laterais da máscara, com propagação de fora para dentro da cavidade.
+A grade e os contatos são construídos por `scripts/build_svg_geometries.py` e registrados em `data/svg_geometries.npz`.
 
-## 4. Observáveis do estudo
+## 4. Observáveis calculados
 
-1. Seção de Poincaré clássica $(s,p)$.
-2. Expoente de Lyapunov aproximado por renormalização.
-3. Autovalores da cavidade fechada.
-4. Razões de separações consecutivas após desenrolamento.
-5. Densidade espacial dos estados candidatos a cicatrizes.
-6. Índice $I_n$ de concentração espacial pelo indicador R37.
-7. Transmissão, densidade e corrente do sistema aberto quando implementadas.
+1. matriz de espalhamento $S(E)$;
+2. transmissão esquerda→direita e direita→esquerda;
+3. número de modos propagantes por terminal;
+4. fator de Fano bidirecional;
+5. densidade local $|\psi(E)|^2$ para cada sentido de entrada;
+6. corrente local nos enlaces da lattice;
+7. erro de unitividade de $S(E)$.
 
-## 5. Metodologia atual
+## 5. Metodologia efetivamente implementada
 
-1. Gerar a máscara em `scripts/build_svg_geometries.py`.
-2. Identificar os contatos laterais azuis e anexar leads horizontais externos no notebook Kwant.
-3. Propagar trajetórias clássicas com reflexão especular em `scripts/calculate_classical_chaos.py`.
-4. Construir o espectro fechado e candidatos a cicatrizes em `scripts/calculate_quantum_scar_spectrum.py`.
-5. Ler os arquivos `.npz` apenas em notebooks de plotagem.
-6. Comparar Poincaré, estatística espectral e densidades sem confundir indicadores isolados com prova de caos.
+1. rasterizar o interior da cavidade;
+2. construir os sítios e hoppings em Kwant;
+3. anexar os dois leads horizontais;
+4. calcular $S(E)$ em 401 energias;
+5. extrair transmissores e modos propagantes;
+6. calcular o Fano pelas submatrizes de transmissão;
+7. calcular funções de onda e densidades locais;
+8. calcular a corrente nos links usando `kwant.operator.Current`;
+9. salvar os dados em arquivos `.npz`;
+10. visualizar os resultados no notebook `plot_fano.ipynb`.
 
-## 6. Critérios de sucesso
+## 6. Critérios de validação
 
-- A cavidade contém somente sítios dentro da máscara branca.
-- Existem exatamente dois leads independentes e semi-infinitos.
-- Os leads são horizontais e acoplados às laterais esquerda e direita.
-- Poincaré usa impactos reais na fronteira.
-- O espectro fechado é desenrolado antes das estatísticas.
-- Candidatos a cicatrizes são apenas interpretados cautelosamente.
-- Resultados são rastreáveis a scripts, equações, notebooks e arquivos NPZ.
+- a matriz $S$ deve satisfazer $SS^\dagger\approx I$;
+- os dois sentidos devem ser consistentes por recíproca numérica;
+- o número de canais deve ser calculado por `smatrix.num_propagating`;
+- o Fano deve obedecer à definição por $Q=t^\dagger t$;
+- densidades e correntes devem referir-se ao terminal injetor explícito;
+- os mapas devem ser mascarados para a região interna da cavidade.
+
+## 7. Conclusão da entrega
+
+A transmissão média LR/RL foi $2.263742$, com 3–6 modos propagantes por terminal. O Fano simétrico médio foi $0.262013$, próximo de $0.25$. O erro máximo de unitividade foi $1.535\times10^{-12}$.
+
+A proximidade com $0.25$ é uma evidência auxiliar. O Fano isolado não constitui demonstração definitiva de caos quântico.

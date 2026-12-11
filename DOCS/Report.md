@@ -1,5 +1,11 @@
 # Report: transporte quântico em bilhares abertos
 
+## Nota sobre o alcance desta entrega
+
+Este documento contém formalismo teórico geral. Nem todas as equações descritas abaixo foram implementadas no repositório atual.
+
+As implementações disponíveis são a geometria lateral, o sistema aberto Kwant, $S(E)$, transmissão, modos propagantes, Fano, densidade local e corrente nos enlaces. Poincaré, Lyapunov, espectro fechado estatístico, cicatrizes, ensemble RMT, atraso Smith, ressonâncias, Weyl fractal e Husimi não devem ser apresentados como resultados desta entrega.
+
 ## 1. Objetivo e organização deste documento
 
 Este relatório estabelece o formalismo teórico, as premissas, os observáveis e o plano metodológico do projeto **Quantum Transport Quantum Pool**. Ele serve como referência estável para os scripts de cálculo e os notebooks de visualização.
@@ -170,6 +176,15 @@ F(E)=\frac{\operatorname{Tr}[Q(1-Q)]}{\operatorname{Tr}(Q)}.
 $$
 
 O denominador é a transmissão total entre os dois terminais.
+
+Para comparar os dois sentidos do sistema bidirecional, pode-se calcular $F_{12}(E)$ e $F_{21}(E)$ a partir das submatrizes $t_{12}$ e $t_{21}$ e registrar sua média simétrica
+
+$$
+F_{\rm sym}(E)=\frac{F_{12}(E)+F_{21}(E)}{2},
+\tag{R15b}
+$$
+
+sendo $t_{mn}$ a submatriz que leva canais do lead $n$ ao lead $m$. Oscilações de $F(E)$ ou aproximação estatística a referências universais são evidências auxiliares de caos quântico aberto. O fator isolado não identifica caos, pois depende do número de modos, do acoplamento dos contatos e da região espectral analisada.
 
 ## 6. Matriz de espalhamento
 
@@ -588,15 +603,15 @@ Não é suficiente escolher três valores arbitrários sem declarar o procedimen
 
 ## 14. Produtos visuais mínimos
 
-A entrega atual deve incluir:
+A entrega atual inclui:
 
 1. figura da cavidade derivada de `inomeado.svg` com os dois leads laterais;
 2. máscara 100×100 destacando o interior e os contatos;
-3. seção de Poincaré clássica;
-4. expoente de Lyapunov aproximado;
-5. espectro fechado e distribuição das razões;
-6. mapas espaciais candidatos a cicatrizes;
-7. validação futura da matriz S e da transmissão entre os dois leads.
+3. validação da matriz S e da transmissão entre os dois leads;
+4. canais propagantes por terminal;
+5. fator de Fano bidirecional;
+6. mapas de densidade local para as duas entradas;
+7. mapa vetorial da corrente nos enlaces da lattice.
 
 Todos os notebooks devem citar a equação utilizada. Por exemplo:
 
@@ -639,26 +654,21 @@ A estrutura recomendada é:
 ```text
 notebooks/plot_svg_geometry.ipynb
   -> lê data/svg_geometries.npz
-  -> constrói os dois leads laterais em Kwant
+  -> visualiza os dois leads laterais
 
-notebooks/plot_classical_quantum_chaos.ipynb
-  -> lê data/classical_chaos.npz
-  -> lê data/quantum_scar_spectrum.npz
+notebooks/plot_fano.ipynb
+  -> lê data/fano_transport.npz
+  -> lê data/quantum_transport.npz
+  -> visualiza transporte, densidade e corrente
 
 scripts/build_svg_geometries.py
   -> gera a máscara 100×100 e os contatos laterais
 
-scripts/calculate_classical_chaos.py
-  -> calcula Poincaré e Lyapunov aproximado
+scripts/calculate_quantum_transport.py
+  -> gera matriz S, transmissão, modos, densidade e corrente
 
-scripts/calculate_quantum_scar_spectrum.py
-  -> calcula o espectro fechado e candidatos a cicatrizes
-
-scripts/calculate_lateral_transport.py
-  -> etapa futura: matriz S, transmissão, densidade e corrente
-
-scripts/validate_lateral_convergence.py
-  -> etapa futura: unitividade e refinamento da lattice
+scripts/calculate_fano.py
+  -> gera o fator de Fano bidirecional
 ```
 
 ## 17. Síntese conceitual
@@ -669,12 +679,47 @@ Nenhum desses observáveis isoladamente demonstra caos. A conclusão deve ser co
 
 ### Transporte lateral implementado
 
-A faixa lateral esquerda atua como fonte e a faixa direita como aterramento bidirecional. A implementação usa $H_c$, leads semi-infinitos horizontais e matriz de espalhamento completa. A unidade da matriz S é verificada numericamente pela norma de $SS^\dagger-I$.
+A faixa lateral esquerda atua como fonte e a faixa direita como aterramento bidirecional. A implementação usa $H_c$, leads semi-infinitos horizontais e matriz de espalhamento completa. A unitatividade da matriz $S$ é verificada pela norma de $SS^\dagger-I$.
 
-Os observáveis registrados são:
+Os observáveis efetivamente registrados são:
 
-- $T_{12}(E)$ e $T_{21}(E)$;
-- número de modos propagantes por terminal;
+- $T_{12}(E)$ e $T_{21}(E)$ em 401 energias;
+- número de modos propagantes por terminal, entre 3 e 6;
 - densidade local associada às duas direções de entrada;
-- erro de unitividade da matriz S;
-- intervalo energético $E/t\in[-1.8,1.8]$ com 37 pontos.
+- corrente nos enlaces da lattice;
+- fator de Fano bidirecional;
+- erro máximo de unitividade $1.535\times10^{-12}$ na execução atual.
+
+Nota: equações de Poincaré, espectro fechado, órbitas periódicas e outros indicadores posteriores fazem parte do formalismo geral deste documento, mas não possuem produtos calculados nesta entrega. Eles não devem ser citados como resultados do repositório atual.
+
+## 18. Síntese final da implementação
+
+### Equação R39 — Média do Fano na janela estudada
+
+Para uma janela energética discreta $\mathcal E=\{E_k\}$, a média do Fano bidirecional é
+
+$$
+\langle F\rangle
+=
+\frac{1}{|\mathcal E|}
+\sum_{E_k\in\mathcal E}
+F_{\rm sym}(E_k).
+\tag{R39}
+$$
+
+Na execução concluída, $|\mathcal E|=401$ e $\langle F\rangle=0.262013$. Esse valor é comparado com a referência RMT simétrica $F=0.25$, mas não substitui análise estatística por ensemble.
+
+### Fluxo final de dados
+
+- `build_svg_geometries.py` gera `svg_geometries.npz`.
+- `calculate_quantum_transport.py` gera `quantum_transport.npz`.
+- `calculate_fano.py` gera `fano_transport.npz`.
+- `plot_fano.ipynb` lê os dados e gera os três painéis de transporte, densidade e fluxo.
+
+Os resultados de 401 energias são validados por unitatividade da matriz $S$; os mapas locais usam funções de onda espalhadas das entradas esquerda e direita; a corrente é agregada nos enlaces da lattice e visualizada por setas normalizadas.
+
+### Conclusão metodológica
+
+O estudo confirma que o formalismo foi implementado de maneira reproduzível e rastreável. A transmissão recíproca, a unitividade, o Fano próximo de $0.25$, as densidades e os mapas de corrente constituem evidências complementares compatíveis com transporte complexo em uma cavidade deformada.
+
+A classificação de caos quântico não pode ser sustentada isoladamente por um único indicador. Ela requer convergência, análise por simetrias, ensemble amplo e comparação entre observáveis clássicos, espectrais e abertos. Esses limites fazem parte da interpretação final e não invalidam a conclusão do projeto neste modelo calculado.

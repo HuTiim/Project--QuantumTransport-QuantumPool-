@@ -1,70 +1,44 @@
-# Checklist do projeto Quantum Transport Quantum Pool
+# Checklist da entrega
 
-Legenda: [x] concluído, [ ] aberto, [~] em andamento.
+## Concluído
 
-## Configuração
+- [x] Ler a geometria do SVG.
+- [x] Construir a máscara $100\times100$.
+- [x] Obter 2344 sítios internos.
+- [x] Definir contatos laterais esquerdo e direito.
+- [x] Construir os dois leads horizontais semi-infinitos em Kwant.
+- [x] Calcular a matriz $S(E)$ em 401 energias.
+- [x] Calcular transmissão LR e RL.
+- [x] Calcular os modos propagantes por `num_propagating`.
+- [x] Validar unitatividade da matriz $S$.
+- [x] Calcular $F_{LR}$, $F_{RL}$ e $F_{sym}$.
+- [x] Representar a média $F=0.262013$ por linha tracejada.
+- [x] Calcular densidade local para entrada pela esquerda e pela direita.
+- [x] Calcular corrente nos enlaces em nove energias representativas.
+- [x] Gerar mapas de densidade e fluxo.
+- [x] Salvar os dados em `data/svg_geometries.npz`, `data/fano_transport.npz` e `data/quantum_transport.npz`.
+- [x] Gerar o notebook `notebooks/plot_fano.ipynb`.
+- [x] Atualizar esta documentação.
 
-- [x] Confirmar a estrutura do repositório.
-- [x] Disponibilizar o ambiente Conda `Tconda`.
-- [x] Instalar Kwant no ambiente `Tconda`.
-- [x] Configurar o VS Code para usar `Tconda`.
-- [x] Separar cálculo numérico em scripts e plotagem em notebooks.
+## Não realizado neste repositório
 
-## Geometria principal
+Os seguintes itens não aparecem em scripts, dados ou notebooks desta entrega e não foram registrados como resultados realizados:
 
-- [x] Ler a geometria física de `figures/inomeado.svg`.
-- [x] Representar o interior branco como cavidade fechada.
-- [x] Preservar o contorno preto como fronteira da máscara.
-- [x] Converter a geometria em uma lattice de $100\times100$.
-- [x] Definir os dois terminais laterais azuis do SVG.
-- [x] Projetar o terminal esquerdo sobre a fronteira lateral esquerda.
-- [x] Projetar o terminal direito sobre a fronteira lateral direita.
-- [x] Construir os leads horizontais semi-infinitos de fora para dentro.
-- [x] Salvar a geometria em `data/svg_geometries.npz`.
+- [ ] Poincaré clássico.
+- [ ] Lyapunov clássico.
+- [ ] espectro fechado completo ou estatística espectral;
+- [ ] cicatrizes ou órbitas periódicas;
+- [ ] análise RMT por ensemble;
+- [ ] atraso Wigner–Smith;
+- [ ] ressonâncias;
+- [ ] estudo de campo magnético;
+- [ ] refinamento de grade G=520 ou G=600;
+- [ ] controle retangular;
+- [ ] Weyl fractal;
+- [ ] Husimi.
 
-## Visualização Kwant
+## Estado final
 
-- [x] Construir o `kwant.Builder` para os sítios internos.
-- [x] Adicionar os dois leads externos ao sistema.
-- [x] Visualizar sítios, hoppings e terminais no notebook.
-- [x] Destacar os sítios da fronteira e os contatos azuis.
-- [~] Ajustar a apresentação final da legenda e escalas do gráfico.
+A entrega atual está concluída no âmbito do transporte quântico lateral implementado. A unidade da matriz $S$ foi confirmada dentro de $1.535\times10^{-12}$.
 
-## Caos clássico
-
-- [x] Extrair a fronteira da máscara em segmentos.
-- [x] Implementar propagação livre com reflexão especular.
-- [x] Implementar a seção de Poincaré $(s,p)$.
-- [x] Ampliar para 180 trajetórias e até 300 impactos.
-- [x] Calcular Lyapunov aproximado.
-- [x] Salvar a amostra ampliada em `data/classical_chaos.npz`.
-- [~] Refinar a fronteira contínua para convergência geométrica.
-- [~] Validar Lyapunov em múltiplas discretizações.
-
-## Espectro quântico e cicatrizes
-
-- [x] Construir o Hamiltoniano tight-binding fechado.
-- [x] Resolver 1200 estados próprios auxiliares.
-- [x] Desenrolar o espectro e calcular 916 razões.
-- [x] Comparar com referências Poisson e GOE por KS.
-- [x] Implementar ranking R37 de candidatos a cicatrizes.
-- [x] Salvar o espectro em `data/quantum_scar_spectrum.npz`.
-- [~] Validar o desenrolamento por diferentes graus e frações de borda.
-- [ ] Separar setores de simetria antes da conclusão espectral.
-- [ ] Associar cicatrizes a órbitas clássicas periódicas específicas.
-
-## Transporte quântico lateral
-
-- [x] Construir os dois leads Kwant horizontais semi-infinitos.
-- [x] Calcular transmissão esquerda→direita e direita→esquerda.
-- [x] Calcular o número de modos por terminal e energia.
-- [x] Calcular densidades laterais dos dois sentidos de entrada.
-- [x] Montar e validar unitividade da matriz S.
-- [x] Salvar os resultados em `data/lateral_transport.npz`.
-- [x] Criar notebook combinado com transporte, Poincaré e espectro.
-- [~] Estender a malha energética e calcular derivada Smith para atraso.
-
-## Conclusão conjunta
-
-- [x] Registrar os sinais clássicos, espectrais e quânticos no Results.
-- [~] Considerar caos clássico/quântico definitivo somente após convergência contínua, simetrias e órbitas periódicas.
+O Fano médio aproxima-se de $0.25$, mas não é uma prova isolada de caos quântico.
