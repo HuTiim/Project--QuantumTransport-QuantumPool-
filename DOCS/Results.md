@@ -80,4 +80,14 @@ O estudo realizado permite afirmar que:
 4. o Fano médio ficou próximo de $0.25$;
 5. densidade e corrente foram calculadas para as duas entradas.
 
-Não foi realizado neste repositório um cálculo clássico de Poincaré, Lyapunov, espectro fechado estatístico, cicatrizes, ensemble RMT, atraso Wigner–Smith, ressonâncias, Weyl fractal, Husimi ou controle retangular. Portanto, esses temas não são apresentados como resultados deste projeto.
+### Conclusão física
+
+A cavidade aberta realiza transporte coerente por um conjunto finito de canais laterais. A unitatividade de $S(E)$ confirma que os fluxos incidente e emergente são conservados no modelo, enquanto a recíproca $T_{LR}\approx T_{RL}$ indica que, em cada energia calculada, os dois sentidos laterais apresentam a mesma probabilidade global de transmissão.
+
+A transmissão média $T\approx2.264$ resulta da superposição de caminhos quânticos dentro da cavidade e varia com a energia à medida que os canais propagantes e as interferências de espalhamento mudam. O Fano $F(E)$ mede a fração de ruído associada à partição dos canais transmitidos. Sua média, $0.262013$, é próxima de $0.25$, mas o intervalo amplo de $0.044576$ a $0.704287$ mostra forte dependência energética e não pode ser resumido apenas pela média.
+
+Os mapas de densidade mostram como a probabilidade se distribui espacialmente para entradas pela esquerda e pela direita. Os mapas de corrente mostram que o fluxo não é uniforme e permitem verificar visualmente os caminhos dominantes e os redirecionamentos locais induzidos pela geometria. Como os dois observáveis vêm da mesma função de onda espalhada, eles descrevem conjuntamente a distribuição de probabilidade e o transporte nela produzido.
+
+Fisicamente, os resultados são consistentes com uma cavidade lateral aberta em que interferência quântica, número variável de modos e geometria deformada produzem transmissão energética complexa e ruído de transmissão finito. Esta entrega demonstra transporte coerente, reciprocidade numérica, conservação e sensibilidade espacial ao terminal incidente. Não demonstra, por si só, caos quântico clássico ou quântico: não foram calculados neste repositório mapas de Poincaré, expoentes de Lyapunov, estatísticas espectrais fechadas, cicatrizes, atrasos de Smith ou ensemble RMT.
+
+Assim, a conclusão física deste projeto é limitada aos efeitos verificáveis no sistema tight-binding lateral: espalhamento coerente em dois leads, transmissão recíproca, ruído caracterizado pelo Fano e distribuição espacial de probabilidade e fluxo. A aproximação do Fano médio a $0.25$ é uma evidência auxiliar, não uma prova isolada de dinâmica caótica.
