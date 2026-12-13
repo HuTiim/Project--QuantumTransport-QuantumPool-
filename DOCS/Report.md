@@ -2,9 +2,9 @@
 
 ## Nota sobre o alcance desta entrega
 
-Este documento contém formalismo teórico geral. Nem todas as equações descritas abaixo foram implementadas no repositório atual.
+Este documento descreve apenas o formalismo associado às implementações disponíveis: geometria lateral, lattice tight-binding, sistema aberto Kwant, matriz de espalhamento, transmissão, modos propagantes, fator de Fano, densidade local e corrente nos enlaces.
 
-As implementações disponíveis são a geometria lateral, o sistema aberto Kwant, $S(E)$, transmissão, modos propagantes, Fano, densidade local e corrente nos enlaces. Poincaré, Lyapunov, espectro fechado estatístico, cicatrizes, ensemble RMT, atraso Smith, ressonâncias, Weyl fractal e Husimi não devem ser apresentados como resultados desta entrega.
+Não fazem parte desta entrega: barreira ajustável no lead, espectro fechado ou suas estatísticas, atraso Smith, susceptibilidade entre geometrias, mapas de Poincaré, expoentes clássicos e cicatrizes. Essas análises não devem ser apresentadas como resultados deste projeto.
 
 ## 1. Objetivo e organização deste documento
 
@@ -117,7 +117,24 @@ A discretização atual preserva uma lattice quadrada fixa de tamanho $100\times
 
 ### 4.3 Posicionamento dos terminais
 
-Existem dois contatos horizontais azuis em `figures/inomeado.svg`: um à extremidade lateral esquerda e outro à extremidade lateral direita. A faixa esquerda é acoplada à fronteira lateral esquerda por um lead de translational symmetry $(d_x,0)$ com $d_x<0$; a faixa direita usa $d_x>0$. Assim, ambos os leads crescem para fora da cavidade e seus canais propagam de fora para dentro no sentido normal às interfaces laterais.
+### Equação R9 — Projeção dos contatos laterais
+
+Os contornos azuis são projetados nas colunas extremas da máscara rasterizada. Para cada terminal à esquerda ou à direita, cada linha cuja máscara contém a cavidade fornece um sítio de interface:
+
+$$
+C_L=
+\{(m,n)\in\Omega:M(m,n)=1,
+ n=\min n'\text{ com }M(m,n')=1\},
+\qquad
+C_R=
+\{(m,n)\in\Omega:M(m,n)=1,
+ n=\max n'\text{ com }M(m,n')=1\},
+\tag{R9}
+$$
+
+onde $(m,n)$ são coordenadas em linhas e colunas da grade, com $m,n\in\{0,\ldots,99\}$ na implementação atual. $C_L$ e $C_R$ são os conjuntos laterais utilizados pelos contatos. Os dados são preservados em `left_sites` e `right_sites` em `data/svg_geometries.npz`.
+
+A faixa esquerda é acoplada por um lead com translational symmetry $(d_x,0)$, $d_x<0$; a faixa direita usa $d_x>0$. Assim, os leads se estendem para fora da cavidade na direção normal às interfaces laterais.
 
 ## 5. Banda do lead e modos propagantes
 
@@ -138,13 +155,11 @@ Os valores $k_x,k_y$ são vetores de onda medidos em unidades $1/a$. Para $\epsi
 Na presença de confinamento transversal, os modos do lead podem ser obtidos resolvendo
 
 $$
-H_L(q)\chi_
-u(q)=E\chi_
-u(q).
+H_L(q)\chi_{\nu}(q)=E\chi_{\nu}(q).
 \tag{R11}
 $$
 
-Aquantidade $q$ é o vetor de onda longitudinal. O índice $\nu$ identifica o modo transversal. O modo é propagante quando existe uma solução real para $q$. Modos evanescentes possuem $q$ complexo e não contribuem diretamente ao transporte em $T$ no regime aberto.
+A quantidade $q$ é o vetor de onda longitudinal. O índice $\nu$ identifica o modo transversal. O modo é propagante quando existe uma solução real para $q$. Modos evanescentes possuem $q$ complexo e não contribuem diretamente à transmissão calculada em regime aberto.
 
 O intervalo energético usado deverá ser restrito a uma região em que:
 
@@ -155,47 +170,14 @@ O intervalo energético usado deverá ser restrito a uma região em que:
 
 Isso pode ser verificado observando o espectro dos leads ou o número de canais propagantes calculado pelo Kwant.
 
-### Equação R12 — Barreira de tunelamento no lead de entrada
-
-Para representar uma barreira ajustável no acoplamento de entrada, define-se o parâmetro positivo $\alpha$ no hopping efetivo do lead esquerdo:
-
-$$
-t_{in}(\alpha)=-\alpha, \qquad t_{out}=-1.
-\tag{R12}
-$$
-
-Aqui, $\alpha=1$ corresponde ao acoplamento uniforme original. Valores $0<\alpha<1$ reduzem o acoplamento entre a cavidade e o lead de entrada; valores $\alpha>1$ o aumentam. O parâmetro deve ser registrado nos metadados `.npz` e varia independentemente da largura do lead.
-
-### Equacao R15a - Fator de Fano bidirecional
-
-Seja $t(E)$ a submatriz de transmissão que leva os canais do lead fonte aos canais do lead aterramento. Com $Q=t^\dagger t$, o fator de Fano é
-
-$$
-F(E)=\frac{\operatorname{Tr}[Q(1-Q)]}{\operatorname{Tr}(Q)}.
-\tag{R15a}
-$$
-
-O denominador é a transmissão total entre os dois terminais.
-
-Para comparar os dois sentidos do sistema bidirecional, pode-se calcular $F_{12}(E)$ e $F_{21}(E)$ a partir das submatrizes $t_{12}$ e $t_{21}$ e registrar sua média simétrica
-
-$$
-F_{\rm sym}(E)=\frac{F_{12}(E)+F_{21}(E)}{2},
-\tag{R15b}
-$$
-
-sendo $t_{mn}$ a submatriz que leva canais do lead $n$ ao lead $m$. Oscilações de $F(E)$ ou aproximação estatística a referências universais são evidências auxiliares de caos quântico aberto. O fator isolado não identifica caos, pois depende do número de modos, do acoplamento dos contatos e da região espectral analisada.
-
-## 6. Matriz de espalhamento
-
-### Equação R12 — Função de Green
+### Equação R12b — Função de Green
 
 A resposta de espalhamento da cavidade é obtida pela matriz de Green retardo-avançado:
 
 $$
 G^r(E)=
 \left[E-H_c-\sum_m\Sigma_m^r(E)+i0^+\right]^{-1},
-\tag{R12}
+\tag{R12b}
 $$
 
 onde:
@@ -570,36 +552,16 @@ onde $A_n$ e $B_n$ são assimetrias esquerda-direita e superior-inferior normali
 
 ## 13. Metodologia numérica
 
-### 13.1 Fluxo de cálculo
+### 13.1 Fluxo de cálculo implementado
 
-O fluxo recomendado é:
+O fluxo atual é executado em quatro etapas separadas:
 
-1. extrair ou representar o contorno em coordenadas normalizadas;
-2. construir uma lattice quadrada em Kwant;
-3. selecionar os sítios da cavidade;
-4. adicionar hopping e potencial local;
-5. acoplar os dois leads semi-infinitos;
-6. verificar o número de canais propagantes;
+1. `build_svg_geometries.py` rasteriza o contorno interno e projeta os contatos laterais, salvando a máscara e os sítios em `data/svg_geometries.npz`;
+2. `calculate_quantum_transport.py` constrói a lattice, acopla dois leads horizontais semi-infinitos e salva transmissão, canais, densidade e corrente em `data/quantum_transport.npz`; a matriz $S(E)$ é utilizada em memória e não é persistida nesse arquivo;
+3. `calculate_fano.py` recalcula a matriz de espalhamento e o Fano bidirecional em `data/fano_transport.npz`;
+4. `plot_fano.ipynb` lê os arquivos `.npz` e gera os gráficos, sem executar cálculos científicos principais.
 
-A implementação mínima deve incluir:
-
-- visualização do floco deformado com dois terminais;
-- teste de conservação da matriz de espalhamento;
-- comparação da corrente integrada com a transmissão;
-- mapas de densidade e fluxo para cada um dos dois terminais injetores;
-- refinamento qualitativo da lattice;
-- análise cautelosa do espectro fechado.
-
-Uma energia representativa pode ser selecionada por um dos seguintes critérios:
-
-- pico identificado em $T_{mn}(E)$;
-- mínimo de transmissão;
-- mudança rápida da densidade;
-- regime com número fixo de modos;
-- afinidade com uma ressonância do espectro fechado;
-- varredura sistemática indicada por pontos de interesse definidos antes da visualização.
-
-Não é suficiente escolher três valores arbitrários sem declarar o procedimento.
+A implementação usa lattice quadrada $100\times100$, hopping $t=-1$, potencial local nulo nos sítios internos, ausência de campo magnético, temperatura zero e energia adimensional $E/t$ com $a=t=1$. A varredura efetiva é $E/t\in[-1.8,1.8]$ com 401 pontos igualmente espaçados.
 
 ## 14. Produtos visuais mínimos
 
@@ -673,9 +635,9 @@ scripts/calculate_fano.py
 
 ## 17. Síntese conceitual
 
-O transporte quântico na cavidade é determinado pela interferência coerente entre todos os caminhos permitidos pelos terminais. A mudança de geometria modifica os caminhos de espalhamento, os estados quasinormais e os padrões espaciais. A condutância revela a resposta global, a densidade mostra a distribuição interna da onda, o fluxo verifica a conservação da probabilidade e o espectro fechado fornece uma referência auxiliar.
+O transporte quântico na cavidade é determinado pela interferência coerente entre todos os caminhos permitidos pelos terminais. A condutância revela a resposta global, a densidade mostra a distribuição interna da onda e o fluxo verifica a conservação da probabilidade no modelo calculado.
 
-Nenhum desses observáveis isoladamente demonstra caos. A conclusão deve ser construída por convergência numérica, unitividade da matriz S, conservação local da corrente e análise consistente entre terminais, energias e indicadores complementares.
+Nenhum desses observáveis isoladamente demonstra caos. A conclusão deve ser construída por unitividade da matriz $S$, convergência numérica e consistência entre terminais e energias.
 
 ### Transporte lateral implementado
 
@@ -690,7 +652,7 @@ Os observáveis efetivamente registrados são:
 - fator de Fano bidirecional;
 - erro máximo de unitividade $1.535\times10^{-12}$ na execução atual.
 
-Nota: equações de Poincaré, espectro fechado, órbitas periódicas e outros indicadores posteriores fazem parte do formalismo geral deste documento, mas não possuem produtos calculados nesta entrega. Eles não devem ser citados como resultados do repositório atual.
+Nota: o relatório mantém como formalismo apenas os modelos associados aos cálculos disponíveis nesta entrega.
 
 ## 18. Síntese final da implementação
 
@@ -707,7 +669,7 @@ F_{\rm sym}(E_k).
 \tag{R39}
 $$
 
-Na execução concluída, $|\mathcal E|=401$ e $\langle F\rangle=0.262013$. Esse valor é comparado com a referência RMT simétrica $F=0.25$, mas não substitui análise estatística por ensemble.
+Na execução concluída, $|\mathcal E|=401$ e $\langle F\rangle=0.262013$. Esse valor caracteriza o Fano médio da faixa calculada; por si só, não demonstra caos quântico.
 
 ### Fluxo final de dados
 
@@ -722,4 +684,4 @@ Os resultados de 401 energias são validados por unitatividade da matriz $S$; os
 
 O estudo confirma que o formalismo foi implementado de maneira reproduzível e rastreável. A transmissão recíproca, a unitividade, o Fano próximo de $0.25$, as densidades e os mapas de corrente constituem evidências complementares compatíveis com transporte complexo em uma cavidade deformada.
 
-A classificação de caos quântico não pode ser sustentada isoladamente por um único indicador. Ela requer convergência, análise por simetrias, ensemble amplo e comparação entre observáveis clássicos, espectrais e abertos. Esses limites fazem parte da interpretação final e não invalidam a conclusão do projeto neste modelo calculado.
+A classificação de caos quântico não pode ser sustentada isoladamente por um único indicador. Neste projeto, a interpretação fica limitada à transmissão recíproca, à unitividade, ao Fano, às densidades e aos mapas de corrente calculados para o modelo lateral especificado.
